@@ -1,15 +1,16 @@
 import { assetUrl } from './assets'
-import { frameAt, type Frame, type Run } from './model'
+import { frameAt, type Frame, type Recording } from './model'
 import { model } from './science'
-import { challenges, launchHeight, ledgeRise, profile, terrainFor } from './challenges'
+import { challenges, launchHeight, ledgeRise, profile, terrainFor, type Animal } from './challenges'
 import { slots, type Settings, type Slot } from './settings'
 
 type State = {
   settings: Settings
-  run: Run | null
-  previous: Run | null
+  run: Recording | null
+  previous: Recording | null
   time: number
   forces: boolean
+  animals?: Record<Slot, Animal>
 }
 type Point = { x: number; y: number }
 const colors = { first: '#ffbd77', second: '#d8b8fa' }
@@ -108,8 +109,10 @@ export class Arena {
     ctx.restore()
   }
   private sprite(kind: Slot, at: Point, width: number, time: number, flying: boolean, pitch = 0) {
-    const img = this.getImage(challenges[this.state!.settings.challenge][kind].id),
-      c = this.ctx
+    const state = this.state!
+    const animal = state.animals?.[kind] ?? challenges[state.settings.challenge][kind]
+    const bat = animal.id === 'bat'
+    const img = this.getImage(animal.id), c = this.ctx
     if (!img.complete || !img.naturalWidth) return
     const h = (width * img.naturalHeight) / img.naturalWidth
     c.save()
@@ -122,8 +125,8 @@ export class Arena {
         wing = Math.min(1, Math.abs(u - 0.51) * 2.25)
       const beat = flying ? Math.sin(time * 2 * Math.PI * 4) : 0
       const spread = flying ? Math.min(time / model.spreadTime, 1) : 0
-      const stretch = kind === 'second' ? 1 + wing * 0.35 * beat : 0.72 + 0.28 * spread
-      const shift = kind === 'second' ? -h * 0.26 * beat * wing : 0
+      const stretch = bat ? 1 + wing * 0.35 * beat : 0.72 + 0.28 * spread
+      const shift = bat ? -h * 0.26 * beat * wing : 0
       c.drawImage(
         img,
         (i * img.naturalWidth) / slices,
@@ -277,7 +280,7 @@ export class Arena {
       const flow = terrainFor(s).value
       this.label(flow < 0 ? '← 0.6 m/s' : '0.6 m/s →', w / 2, h * 0.35, 'center', '#ccfcff')
     }
-    const stamp = (r: Run, k: Slot, prior: boolean) => {
+    const stamp = (r: Recording, k: Slot, prior: boolean) => {
       const a = r.attempts[k],
         end = frameAt(a, prior ? r.duration : time)
       const points = a.frames
@@ -317,7 +320,8 @@ export class Arena {
     for (const k of slots) {
       const f = run ? frameAt(run.attempts[k], time) : null
       const p = point(k, f ?? { x: 0, y: 3 }, s)
-      const img = this.getImage(pair[k].id)
+      const animal = state.animals?.[k] ?? pair[k]
+      const img = this.getImage(animal.id)
       if (!img.complete || !img.naturalWidth) continue
       const moving = !!f && time < run!.attempts[k].time
       const ratio = img.naturalHeight / img.naturalWidth
@@ -328,13 +332,13 @@ export class Arena {
           (h * 0.195) / ratio,
           margin * 1.8,
           jump && !f ? left * 0.87 : Infinity,
-        ) * profile(s, k).scale
+        ) * profile(s, k, animal).scale
       const height = ratio * size
-      const gait = pair[k].id === 'kangaroo' ? 2.1 : pair[k].id === 'hare' ? 3.1 : 3.75
+      const gait = animal.id === 'kangaroo' ? 2.1 : animal.id === 'hare' ? 3.1 : 3.75
       const phase = (f?.t ?? 0) * Math.PI * 2 * gait
       const bounce =
         moving && !jump
-          ? Math.abs(Math.sin(phase / 2)) * (swimming ? 3 : pair[k].id === 'kangaroo' ? 14 : 5)
+          ? Math.abs(Math.sin(phase / 2)) * (swimming ? 3 : animal.id === 'kangaroo' ? 14 : 5)
           : 0
       // Stage the jumpers side by side on the near ledge, then launch from the same edge.
       if (jump && !f) {
@@ -366,7 +370,7 @@ export class Arena {
         )
       }
       if (f && forces) {
-        const weight = profile(s, k).massKg * model.g
+        const weight = profile(s, k, animal).massKg * model.g
         const at = { x: p.x, y: p.y - height * 0.4 }
         this.arrow(at, f.forces.gravity, weight, '#ffb977')
         this.arrow(at, f.forces.lift, weight, '#a8ec92')
@@ -411,7 +415,7 @@ export class Arena {
     }
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
     c.clearRect(0, 0, w, h)
-    const runs = [run, previous].filter((r): r is Run => !!r)
+    const runs = [run, previous].filter((r): r is Recording => !!r)
     if (s.challenge !== 'forest') {
       this.course(state, w, h)
       return
@@ -483,7 +487,7 @@ export class Arena {
       'center',
       '#deff9f',
     )
-    const trace = (r: Run, kind: Slot, t: number, prior: boolean) => {
+    const trace = (r: Recording, kind: Slot, t: number, prior: boolean) => {
       const f = r.attempts[kind],
         stop = frameAt(f, t)
       const points = f.frames.filter((q, i) => q.t <= stop.t && i % 3 === 0).map(project)
@@ -501,17 +505,19 @@ export class Arena {
     for (const k of slots) {
       const f: Frame | undefined = run ? frameAt(run.attempts[k], time) : undefined
       const at = f ? project(f) : { ...launch }
+      const animal = state.animals?.[k] ?? challenges[s.challenge][k]
+      const scale = profile(s, k, animal).scale
       // When perched, offset the illustrations and mark their shared physical origin.
       if (!f) {
         at.x += k === 'second' ? spriteW * 0.42 : -spriteW * 0.3
         at.y -= k === 'second' ? spriteW * 0.3 : spriteW * 0.08
-        at.y = Math.max(at.y, spriteW * (k === 'first' ? 0.22 * profile(s, k).scale : 0.32) + 3)
-        at.x = Math.max(at.x, spriteW * profile(s, k).scale * 0.5 + 1)
+        at.y = Math.max(at.y, spriteW * (k === 'first' ? 0.22 * scale : 0.32) + 3)
+        at.x = Math.max(at.x, spriteW * scale * 0.5 + 1)
       }
       this.sprite(
         k,
         at,
-        spriteW * (profile(s, k).scale * (k === 'first' ? 1 : 0.95)),
+        spriteW * (scale * (k === 'first' ? 1 : 0.95)),
         f?.t ?? 0,
         !!f,
         f ? Math.max(-0.24, Math.min(0.32, -Math.atan2(f.vy, Math.max(1, f.vx)) * 0.45)) : 0,

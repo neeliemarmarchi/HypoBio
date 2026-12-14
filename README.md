@@ -17,6 +17,14 @@ Predict how 12 animals will move across six landscapes. Change one condition, ru
 
 [See all six forest experiment screenshots](screenshots/README.md) · [Get the running jaguar icon](public/jaguar-run.svg) · [Get the HypoBio logo](branding/hypobio-logo.png)
 
+## Two-player race
+
+Open **Two-player race** to share one screen. Player 1 chooses from all 12 animals. Player 2 can pick any animal that competes in the same event, including the same species. Choose a cheetah and an emu to mix animals from two of the land challenges.
+
+Select **Draw a terrain** to give both players the same course and conditions. Easy, Moderate, and Hard are equally likely. Each player picks an age, a body profile, and either launch speed, takeoff angle, or effort, depending on the event. The settings are hypothetical.
+
+An animal that reaches the goal beats one that misses. If both reach, the faster finish wins. Equal finish times tie, and two misses award no win. Compare the previous paths after changing one setting, or select **Slow replay** to look again. Wins are tracked for the current session. The solo lab keeps its own saved progress.
+
 ## GitHub Pages
 
 The deployment workflow builds the game for this repository’s GitHub Pages URL. It uses the in-browser rule-based coach, so it needs no API key. For initial setup, a repository administrator can choose **Settings → Pages → Source → GitHub Actions**, then run **Deploy HypoBio** from the **Actions** tab. After that, pushes to `main` publish new builds automatically.

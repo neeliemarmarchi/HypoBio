@@ -289,8 +289,7 @@ export const ageProfiles = {
   older: { label: 'Older adult', length: 1, effort: 0.84 },
 }
 export const sexProfiles = { reference: 'Reference', female: 'Female', male: 'Male' }
-export function profile(s: Settings, k: Slot) {
-  const animal = challenges[s.challenge][k]
+export function profile(s: Settings, k: Slot, animal = challenges[s.challenge][k]) {
   const age = ageProfiles[s[`${k}Age`]],
     sex = s[`${k}Sex`]
   const selectedMass = animal[`${sex}Kg`]

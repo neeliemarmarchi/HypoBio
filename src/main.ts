@@ -67,6 +67,7 @@ import {
 import { loadJournal, record, saveJournal } from './progress'
 import { openDissection } from './dissection'
 import { openCare } from './care'
+import { mountCompetition } from './competition'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T
@@ -125,6 +126,28 @@ createIcons({
 })
 installPalette(element('palette-picker'))
 const sounds = installSounds(element<HTMLButtonElement>('sound-toggle'))
+const lab = element('lab')
+const competitionPage = element('competition')
+const competitionButton = element<HTMLButtonElement>('open-competition')
+let competitionScroll = 0
+let competition: ReturnType<typeof mountCompetition> | undefined
+
+function returnToLab() {
+  competition?.close()
+  document.title = gameTitle
+  lab.hidden = false
+  window.scrollTo(0, competitionScroll)
+  competitionButton.focus({ preventScroll: true })
+}
+
+competitionButton.addEventListener('click', () => {
+  competitionScroll = window.scrollY
+  competition ??= mountCompetition(competitionPage, returnToLab, () => sounds?.celebrate())
+  document.title = 'Two-player race · HypoBio'
+  lab.hidden = true
+  competition.open()
+  window.scrollTo(0, 0)
+})
 for (const dialog of [guide, coach, progress, dissection]) {
   dialog.querySelector('.close')!.addEventListener('click', () => dialog.close())
   dialog.addEventListener('click', (e) => {
@@ -245,6 +268,7 @@ function refresh() {
   playButton.disabled = locked || !prediction || !physicsReady
   playButton.querySelector('span')!.textContent =
     phase === 'running' ? 'Running…' : 'Run experiment'
+  competitionButton.disabled = locked
   replayButton.disabled = !current || locked
   element<HTMLFieldSetElement>('prediction').disabled = locked
   document
@@ -406,6 +430,7 @@ function leaveCare() {
 }
 careButton.onclick = () => showCare(true)
 window.addEventListener('popstate', () => {
+  if (!competitionPage.hidden) returnToLab()
   if (location.hash === '#' + settings.challenge + '/care') showCare(false)
   else showLab()
 })

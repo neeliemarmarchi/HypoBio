@@ -1,6 +1,6 @@
 import RAPIER from '@dimforge/rapier2d-compat'
 import { model } from './science'
-import { challenges, launchHeight, ledgeRise, profile, terrainFor } from './challenges'
+import { challenges, launchHeight, ledgeRise, profile, terrainFor, type Animal } from './challenges'
 import type { Slot, Prediction, Settings } from './settings'
 
 export type Vector = { x: number; y: number }
@@ -16,13 +16,13 @@ export type Attempt = {
   peak: number
   glideRatio: number | null
 }
-export type Run = {
-  number: number
-  prediction: Prediction
+export type Recording = {
   settings: Settings
   attempts: Record<Slot, Attempt>
   duration: number
 }
+export type Run = Recording & { number: number; prediction: Prediction }
+
 const zero = (): Vector => ({ x: 0, y: 0 })
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(n, high))
 let ready: Promise<void> | undefined
@@ -32,7 +32,7 @@ export function initializePhysics() {
 
 type Traits = ReturnType<typeof profile>
 function flightForces(
-  k: Slot,
+  glider: boolean,
   body: RAPIER.RigidBody,
   s: Settings,
   t: number,
@@ -45,7 +45,7 @@ function flightForces(
     ay = velocity.y
   const airspeed = Math.hypot(ax, ay)
   const gravity = { x: 0, y: -mass * model.g }
-  if (k === 'first') {
+  if (glider) {
     const spread = 0.55 + 0.45 * Math.min(t / model.spreadTime, 1)
     // One factor of airspeed comes from the vector components below.
     const pressure = 0.5 * model.airDensity * traits.areaM2 * spread * airspeed
@@ -89,10 +89,9 @@ function flightForces(
 
 // A runner moves along the trail. A swimmer moves relative to the bank.
 // Normal support or buoyancy balances gravity perpendicular to the course.
-function courseForces(s: Settings, k: Slot, vx: number, traits: Traits): Forces {
+function courseForces(s: Settings, animal: Animal, vx: number, traits: Traits): Forces {
   const { massKg: mass, effort, scale } = traits
   const pair = challenges[s.challenge],
-    animal = pair[k],
     terrain = terrainFor(s)
   const swimming = pair.mode === 'swim'
   const slope = !swimming && s.terrain === 2 ? (terrain.value * Math.PI) / 180 : 0
@@ -110,13 +109,13 @@ function courseForces(s: Settings, k: Slot, vx: number, traits: Traits): Forces 
   }
 }
 
-function takeoff(s: Settings, k: Slot, traits: Traits) {
+function takeoff(s: Settings, animal: Animal, traits: Traits) {
   const pair = challenges[s.challenge]
   if (pair.mode === 'flight') return { height: launchHeight(s), vx: s.speed, vy: 0 }
   if (pair.mode === 'jump') {
     const grip = s.terrain === 1 ? terrainFor(s).value : 1
     // Fixed push duration, with force proportional to muscle cross section.
-    const speed = (pair[k].pace * grip * traits.effort) / traits.scale
+    const speed = (animal.pace * grip * traits.effort) / traits.scale
     const angle = (s.angle * Math.PI) / 180
     return { height: 3, vx: speed * Math.cos(angle), vy: speed * Math.sin(angle) }
   }
@@ -124,19 +123,20 @@ function takeoff(s: Settings, k: Slot, traits: Traits) {
 }
 
 /** Independent worlds keep the two attempts from colliding with each other. */
-function attempt(k: Slot, s: Settings, traitFactor = 1): Attempt {
+function attempt(k: Slot, s: Settings, traitFactor = 1, species = challenges[s.challenge][k]): Attempt {
   const { mode } = challenges[s.challenge],
-    traits = profile(s, k)
+    traits = profile(s, k, species)
+  const glider = species.id === 'squirrel'
   const flight = mode === 'flight',
     jump = mode === 'jump',
     course = !flight && !jump
   // A dissection trial changes just one input on this fresh profile. On land
   // or in water, effort only affects the push or the speed at takeoff.
   if (!flight) traits.effort *= traitFactor
-  else if (k === 'first') traits.areaM2 *= traitFactor
-  const start = takeoff(s, k, traits)
+  else if (glider) traits.areaM2 *= traitFactor
+  const start = takeoff(s, species, traits)
   const gravity = course
-    ? courseForces(s, k, 0, traits).gravity
+    ? courseForces(s, species, 0, traits).gravity
     : { x: 0, y: -traits.massKg * model.g }
   const world = new RAPIER.World({ x: gravity.x / traits.massKg, y: gravity.y / traits.massKg })
   world.timestep = model.dt
@@ -172,10 +172,10 @@ function attempt(k: Slot, s: Settings, traitFactor = 1): Attempt {
       const { x, y } = body.translation(),
         { x: vx, y: vy } = body.linvel()
       const forces = flight
-        ? flightForces(k, body, s, t, traits, k === 'second' ? traitFactor : 1)
+        ? flightForces(glider, body, s, t, traits, glider ? 1 : traitFactor)
         : jump
           ? { lift: zero(), drag: zero(), thrust: zero(), gravity }
-          : courseForces(s, k, vx, traits)
+          : courseForces(s, species, vx, traits)
       frames.push({ x, y, vx, vy, t, forces })
       peak = Math.max(peak, y)
       // Rapier checks overlaps at the beginning of a step. Test the final pose too,
@@ -217,7 +217,7 @@ function attempt(k: Slot, s: Settings, traitFactor = 1): Attempt {
       distance: last.x,
       height: last.y,
       peak,
-      glideRatio: flight && k === 'first' && drop > 0 ? last.x / drop : null,
+      glideRatio: flight && glider && drop > 0 ? last.x / drop : null,
     }
   } finally {
     world.free()
@@ -239,6 +239,25 @@ export function simulate(settings: Settings, prediction: Prediction, number = 1)
     duration: Math.max(attempts.first.time, attempts.second.time),
   }
 }
+// The roster and individual controls belong to this matchup. The arena and goal
+// stay shared. Each player may set launch technique or effective push.
+export type RaceEntry = { animal: Animal; technique: number }
+export function simulateRace(settings: Settings, roster: Record<Slot, RaceEntry>): Recording {
+  const mode = challenges[settings.challenge].mode
+  function raceAttempt(slot: Slot) {
+    const { animal, technique } = roster[slot]
+    if (mode === 'flight') return attempt(slot, { ...settings, speed: technique }, 1, animal)
+    if (mode === 'jump') return attempt(slot, { ...settings, angle: technique }, 1, animal)
+    return attempt(slot, settings, technique / 100, animal)
+  }
+  const attempts = { first: raceAttempt('first'), second: raceAttempt('second') }
+  return {
+    settings: { ...settings },
+    attempts,
+    duration: Math.max(attempts.first.time, attempts.second.time),
+  }
+}
+
 /** Live playback and slow replay sample the same recording. */
 export function frameAt(flight: Attempt, t: number): Frame {
   return flight.frames[clamp(Math.floor(t / model.dt + 1e-8), 0, flight.frames.length - 1)]
