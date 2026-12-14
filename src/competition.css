@@ -9,7 +9,7 @@
   background: var(--tint);
 }
 #competition {
-  padding: 30px 0 56px;
+  padding: 16px 0 40px;
 }
 .race-head,
 .race-terrain,
@@ -20,7 +20,7 @@
   gap: 16px;
 }
 .race-head {
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   align-items: end;
 }
 #competition h1,
@@ -31,7 +31,7 @@
 }
 #competition h1 {
   margin-top: 8px;
-  font: 700 clamp(2.55rem, 5vw, 4rem)/1 var(--title);
+  font: 700 clamp(2.4rem, 4vw, 3.4rem)/1 var(--title);
 }
 #competition :is(h1, h2)[tabindex]:focus-visible {
   outline: 2px solid var(--accent);
@@ -58,17 +58,34 @@
   border-radius: 8px;
   background: var(--well);
   padding: 6px 14px;
-  text-align: center;
+  text-align: left;
 }
 .race-score dt {
   font-size: 0.78rem;
+}
+.race-score dd, .race-paws {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.race-paws {
+  gap: 4px;
+}
+.race-paws svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.6;
+  stroke: var(--dim);
+}
+.race-paws .earned {
+  stroke: currentColor;
+  fill: currentColor;
 }
 .race-score dd {
   margin: 0;
   font: 700 1.7rem/1.1 var(--title);
 }
-.race-draft,
-.race-result {
+.race-draft {
   padding: clamp(14px, 2.4vw, 24px);
 }
 .race-draft-grid,
@@ -87,6 +104,7 @@
   min-width: 0;
   margin: 0;
   gap: 6px;
+  align-content: start;
   padding: 11px 14px 14px;
   background: var(--well);
   border: 1px solid var(--line);
@@ -107,10 +125,10 @@
 .race-card select {
   width: 100%;
   min-height: 41px;
-  padding: 6px 9px;
+  padding: 6px 28px 6px 9px;
   font: inherit;
   color: var(--ink);
-  background: var(--card);
+  background-color: var(--card);
   border: 1px solid var(--edge);
   border-radius: 7px;
 }
@@ -159,8 +177,8 @@
 }
 .race-terrain {
   align-items: flex-end;
-  padding: 17px 20px;
-  margin-bottom: 17px;
+  padding: 10px 18px;
+  margin-bottom: 12px;
   color: #f4f6ee;
   background: linear-gradient(90deg, #13221e 5%, #17271de6 46%, #101c18a8), var(--race-art) center 55% / cover;
 }
@@ -185,14 +203,39 @@
   gap: 17px;
   align-items: start;
 }
+#race-back {
+  margin: 0;
+}
+#competition #race-hint {
+  font-size: .84rem;
+  color: var(--dim);
+}
+.race-tune .race-portrait {
+  min-height: 36px;
+  font-size: .95rem;
+}
+.race-tune .race-portrait img {
+  width: 72px;
+  max-height: 36px;
+}
+.race-tune .race-card {
+  padding: 4px 12px 9px;
+  gap: 4px;
+}
+.race-tune .race-buttons {
+  margin-top: 10px;
+}
+.race-tune .race-buttons .primary {
+  width: 100%;
+}
 .race-tune {
-  grid-column: 2;
+  grid-area: 1 / 2 / 3 / 3;
   padding: 14px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 11px;
 }
-.race-play {
+.race-arena {
   grid-area: 1 / 1;
   min-width: 0;
 }
@@ -225,23 +268,188 @@
   flex-wrap: wrap;
 }
 .race-result {
-  margin-top: 14px;
+  min-width: 0;
+  padding: 17px;
 }
 .race-result h2 {
   position: relative;
+  text-wrap: balance;
 }
 #competition #race-result-reason {
   margin-top: 6px;
   color: var(--text);
+  font-size: 0.89rem;
 }
 .race-result-grid > div {
   background: var(--well);
   border-radius: 9px;
   padding: 9px 12px;
 }
-.race-next {
+.race-result.settled {
+  grid-area: 1 / 2;
+}
+.settled .race-result-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.91rem;
+}
+.race-result-grid small {
+  display: block;
+  font-size: 0.83rem;
   color: var(--text);
-  font-size: 0.9rem;
+}
+#competition #race-standing {
+  margin-bottom: 7px;
+  color: var(--accent);
+  letter-spacing: 0;
+  font-size: 0.81rem;
+}
+#race-comeback, #race-cancel {
+  width: 100%;
+  min-height: 42px;
+  font-weight: 700;
+}
+#race-practice {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+#race-practice legend {
+  font-weight: 700;
+  padding: 0;
+  color: var(--accent);
+}
+#race-practice p, #race-unlock p, .race-rewards p {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+#race-edit {
+  margin-top: 10px;
+  padding: 10px;
+  gap: 10px;
+}
+#race-edit select {
+  margin-top: 5px;
+}
+#race-edit .range-head {
+  margin-top: 0;
+}
+#race-unlock {
+  background: var(--tint);
+  border: 1px solid var(--tint-edge);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+#race-unlock img {
+  display: block;
+  margin: 0 auto 7px;
+  width: 135px;
+  height: 61px;
+  object-fit: contain;
+}
+#race-result-title svg {
+  color: var(--accent);
+  vertical-align: -2px;
+}
+#competition #race-save-warning {
+  margin-bottom: 12px;
+  color: var(--amber);
+}
+.race-rewards {
+  margin-top: 18px;
+  padding-top: 6px;
+  border-bottom: none;
+}
+.race-rewards summary svg {
+  width: 18px;
+  color: var(--accent);
+}
+.race-rewards summary svg:last-child {
+  margin-left: auto;
+}
+.race-rewards[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+#race-rewards-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+#race-rewards-list div {
+  background: var(--well);
+  border-radius: 9px;
+  padding: 10px 5px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.83rem;
+}
+#race-rewards-list img {
+  width: min(95%, 120px);
+  height: 53px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+#race-rewards-list .locked {
+  color: var(--dim);
+}
+#race-rewards-list .locked img {
+  filter: brightness(0) invert(0.49);
+}
+#race-rewards-list svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+#race-shuffle {
+  text-align: center;
+  padding: 32px 12px 22px;
+}
+#race-shuffle p {
+  color: var(--accent);
+}
+.race-deck {
+  display: grid;
+  place-items: center;
+  margin: 30px auto 24px;
+}
+.race-deck > div {
+  grid-area: 1 / 1;
+  width: min(70%, 290px);
+  height: 160px;
+  display: grid;
+  place-items: end center;
+  padding: 16px;
+  color: #fff;
+  font: 700 1.65rem/1.1 var(--title);
+  background: linear-gradient(transparent, #101713ec), var(--race-art) center / cover;
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 6px 22px #0005;
+  animation: shuffle-card 1.5s ease-in-out infinite;
+}
+.race-deck > div:nth-child(2) { animation-delay: -0.5s; background-position: left; }
+.race-deck > div:nth-child(3) { animation-delay: -1s; background-position: right; }
+@keyframes shuffle-card {
+  0%, 23%, 100% { transform: none; z-index: 2; }
+  33%, 54% { transform: translateX(15%) rotate(7deg) scale(.92); z-index: 0; }
+  67%, 89% { transform: translateX(-15%) rotate(-7deg) scale(.92); z-index: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .race-paws .earned, #race-result-title svg, #race-unlock img {
+    animation: race-pop .46s ease-out;
+  }
+  @keyframes race-pop {
+    0% { opacity: 0; transform: scale(.75); }
+    60% { transform: scale(1.13) rotate(-4deg); }
+  }
 }
 @media (max-width: 760px) {
   .race-head,
@@ -253,11 +461,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .race-tune,
-  .race-play {
+  .race-result.settled,
+  .race-arena {
     grid-area: auto;
   }
 }
 @media (max-width: 490px) {
+  #competition { padding-top: 10px; }
+  .race-score { width: 100%; }
+  .race-score > div { flex: 1; padding: 5px 10px; }
+  .race-score dd { justify-content: space-between; }
+  #race-rewards-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .race-buttons .primary { width: 100%; }
+  .race-buttons { gap: 6px; }
+  .race-selects { gap: 6px; }
+  .race-selects select { font-size: .82rem; padding-left: 5px; }
   .race-draft-grid,
   .race-result-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -293,6 +511,25 @@
 .race-species-details {
   border-top: 1px solid var(--line);
   margin-top: 4px;
-  padding-top: 6px;
-  font-size: 0.86rem;
+  padding-top: 2px;
+  border-bottom: none;
+}
+.race-species-details summary {
+  min-height: 32px;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+.race-species-details svg {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+}
+.race-species-details[open] svg {
+  transform: rotate(180deg);
+}
+.race-buttons p:empty {
+  display: none;
+}
+.race-card select:disabled {
+  opacity: .65;
 }

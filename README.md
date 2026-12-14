@@ -2,7 +2,7 @@
 
 **Remix nature. Test the limits.**
 
-Predict how animals will move across six landscapes. Choose from 18 species in two-player races. Change one condition, run the experiment, and use the results to explain what happened.
+Predict how animals will move across six landscapes. Race with 18 animals and unlock five more in two-player championships. Change one condition, run the experiment, and use the results to explain what happened.
 
 [<img src="screenshots/00-ravine-leap-settings.png" alt="Ravine leap showing the snow leopard and bharal jump paths beside the controls. The ravine is 8.5 m wide, Higher ledge is selected, and the takeoff angle is 38 degrees." width="820">](screenshots/00-ravine-leap-settings.png)
 
@@ -19,13 +19,30 @@ Predict how animals will move across six landscapes. Choose from 18 species in t
 
 ## Two-player race
 
-Open **Two-player race** to share one screen. Player 1 chooses from all 18 animals. Player 2 can pick any animal that competes in the same event, including the same species. Choose a cheetah and an emu to mix animals from two of the land challenges.
+Play on one screen. **Win three races to become champion.** Each win fills one paw on the scoreboard.
 
-Select **Draw a terrain** to give both players the same course and conditions. Easy, Moderate, and Hard are equally likely. Each player picks an age, a body profile, and either launch speed, takeoff angle, or effort, depending on the event. The settings are hypothetical.
+1. Pick two animals. Player 1 chooses the event by picking first. Player 2 can choose any eligible animal, including the same species.
+2. Select **Draw a terrain**. Both players get the same course. Easy, Moderate and Hard are equally likely. Skip the shuffle or use reduced motion for an instant reveal.
+3. Choose an age, body profile and technique for each animal. These settings are hypothetical. Select **Start race**. The first animal to reach the goal wins. Ties and two misses earn no point.
+4. Choose **Next round**, or let the losing player **Try a comeback**. Change one setting and compare the results with the original paths. Practice and slow replay leave the score alone.
 
-An animal that reaches the goal beats one that misses. If both reach, the faster finish wins. Equal finish times tie, and two misses award no win. Compare the previous paths after changing one setting, or select **Slow replay** to look again. Wins are tracked for the current session. The solo lab keeps its own saved progress.
+**Try it on short grass.** At 100% effort, the hirola finishes 25 m in 2.95 s and Grévy’s zebra takes 3.08 s. In the comeback, change only the zebra’s effort to 120%. Its time drops to 2.81 s. What stayed the same?
 
-### Meet six more race animals
+### Championship rewards
+
+Start with 18 animals. Both players can use each new species. Open the trophy row under the animal choices to see progress. The [championship](src/championship.ts) saves the current score and completed title count in this browser, separately from solo progress. With storage blocked, progress lasts for the session.
+
+| Titles earned | New choice and field source | Event |
+| --- | --- | --- |
+| 1 | [Red panda](https://nationalzoo.si.edu/animals/red-panda) | Land race |
+| 3 | [Maned wolf](https://nationalzoo.si.edu/animals/maned-wolf) | Land race |
+| 5 | [Sunda pangolin](https://pangolinsg.org/portfolio/sunda-pangolin/) | Land race |
+| 7 | [Clouded leopard](https://nationalzoo.si.edu/animals/clouded-leopard) | Ravine leap |
+| 10 | [Okapi](https://animals.sandiegozoo.org/animals/okapi) | Land race |
+
+[See the championship finish](screenshots/07-championship.png) · [See the one-setting comeback](screenshots/08-comeback.png) · [Bonus animal illustrations and prompts](docs/race-art.md)
+
+### Six species in the starting roster
 
 | Event | Species and conservation sources |
 | --- | --- |

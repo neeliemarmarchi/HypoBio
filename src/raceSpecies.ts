@@ -1,6 +1,6 @@
 import type { RaceAnimal, RaceEvent } from './challenges'
 
-type ConservationStatus = 'Endangered' | 'Critically endangered'
+type ConservationStatus = 'Near threatened' | 'Vulnerable' | 'Endangered' | 'Critically endangered'
 export type FieldNote = {
   status: ConservationStatus
   habitat: string
@@ -90,6 +90,70 @@ export const raceSpecies: RaceSpecies[] = [
       habitat: 'Rodrigues Island, Indian Ocean',
       fact: 'This fruit bat eats fruit and helps spread seeds in its island forest.',
       source: { name: 'San Diego Zoo Wildlife Alliance', url: 'https://animals.sandiegozoo.org/animals/rodrigues-flying-fox' },
+    },
+  },
+]
+
+// These shared discoveries are extra choices. All original animals stay playable.
+export const rewards: (RaceSpecies & { titles: number })[] = [
+  {
+    titles: 1, event: 'sprint',
+    animal: {
+      id: 'red-panda', name: 'Red panda', short: 'Red panda', latin: 'Ailurus fulgens',
+      movement: 'Bounder', referenceKg: 5, femaleKg: 4.6, maleKg: 5.4, pace: 10.5, acceleration: 6.1,
+    },
+    note: {
+      status: 'Endangered', habitat: 'Mountain forests of Asia',
+      fact: 'Flexible ankles help a red panda climb down a tree headfirst.',
+      source: { name: 'Smithsonian’s National Zoo', url: 'https://nationalzoo.si.edu/animals/red-panda' },
+    },
+  },
+  {
+    titles: 3, event: 'sprint',
+    animal: {
+      id: 'maned-wolf', name: 'Maned wolf', short: 'Maned wolf', latin: 'Chrysocyon brachyurus',
+      movement: 'Runner', referenceKg: 24, femaleKg: 22, maleKg: 26, pace: 16.2, acceleration: 6.8,
+    },
+    note: {
+      status: 'Near threatened', habitat: 'South American grasslands',
+      fact: 'Its long legs help it see over tall grass. It can turn its ears to track prey below.',
+      source: { name: 'Smithsonian’s National Zoo', url: 'https://nationalzoo.si.edu/animals/maned-wolf' },
+    },
+  },
+  {
+    titles: 5, event: 'sprint',
+    animal: {
+      id: 'pangolin', name: 'Sunda pangolin', short: 'Pangolin', latin: 'Manis javanica',
+      movement: 'Runner', referenceKg: 6, femaleKg: 5.2, maleKg: 6.8, pace: 8.3, acceleration: 5.5,
+    },
+    note: {
+      status: 'Critically endangered', habitat: 'Southeast Asia',
+      fact: 'The Sunda pangolin spends more time in trees than its relative, the Chinese pangolin.',
+      source: { name: 'IUCN Pangolin Specialist Group', url: 'https://pangolinsg.org/portfolio/sunda-pangolin/' },
+    },
+  },
+  {
+    titles: 7, event: 'jump',
+    animal: {
+      id: 'clouded-leopard', name: 'Clouded leopard', short: 'Clouded leopard', latin: 'Neofelis nebulosa',
+      movement: 'Leaper', referenceKg: 18, femaleKg: 15, maleKg: 21, pace: 9.5, acceleration: 0,
+    },
+    note: {
+      status: 'Vulnerable', habitat: 'Forests of Southeast Asia',
+      fact: 'Special pads on this cat’s big paws help it grip tree branches.',
+      source: { name: 'Smithsonian’s National Zoo', url: 'https://nationalzoo.si.edu/animals/clouded-leopard' },
+    },
+  },
+  {
+    titles: 10, event: 'sprint',
+    animal: {
+      id: 'okapi', name: 'Okapi', short: 'Okapi', latin: 'Okapia johnstoni',
+      movement: 'Runner', referenceKg: 240, femaleKg: 255, maleKg: 225, pace: 15.4, acceleration: 6.9,
+    },
+    note: {
+      status: 'Endangered', habitat: 'Rainforests of the Democratic Republic of the Congo',
+      fact: 'The okapi is a close relative of the giraffe. Its shorter neck helps it move under branches.',
+      source: { name: 'San Diego Zoo Wildlife Alliance', url: 'https://animals.sandiegozoo.org/animals/okapi' },
     },
   },
 ]

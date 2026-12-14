@@ -1,9 +1,13 @@
 import './competition.css'
+import { ChevronDown, createElement, LockKeyhole, PawPrint, Trophy } from 'lucide'
+import { availableAnimals, champion, loadSeries, newSeries, saveSeries, scoreRace, winsNeeded } from './championship'
+import { setupComeback, type RaceSetup } from './comeback'
+import { rewards } from './raceSpecies'
 import { assetUrl } from './assets'
 import { ageProfiles, challenges, sexProfiles, terrainFor, type RaceAnimal } from './challenges'
 import { burstConfetti } from './confetti'
 import {
-  competitors, drawCourse, eventNames, events, raceMeasurement, raceOutcome,
+  drawCourse, eventNames, events, raceMeasurement, raceOutcome,
   techniqueFor, type Competitor, type EventKind,
 } from './competitionRules'
 import { outcome } from './evidence'
@@ -11,6 +15,11 @@ import { initializePhysics, simulateRace, type Recording } from './model'
 import { Arena } from './scene'
 import { slots, type Settings, type Slot } from './settings'
 
+const icon = (shape: typeof Trophy) => {
+  const svg = createElement(shape)
+  svg.setAttribute('aria-hidden', 'true')
+  return svg.outerHTML
+}
 const playerNames = { first: 'Player 1', second: 'Player 2' }
 const ageOptions = Object.entries(ageProfiles).map(([value, { label }]) =>
   `<option value="${value}" ${value === 'adult' ? 'selected' : ''}>${label}</option>`).join('')
@@ -21,26 +30,33 @@ const playerHeader = (slot: Slot) =>
   `<legend><span class="race-player ${slot}">${playerNames[slot]}</span></legend>`
 
 export function mountCompetition(root: HTMLElement, back: () => void, celebrate: () => void) {
+  let score = loadSeries()
+  let roster = availableAnimals(score.titles)
+
   root.innerHTML = `
     <div class="race-head">
       <div>
         <button type="button" class="quiet-button" id="race-back">← Solo lab</button>
         <h1 id="competition-title" tabindex="-1">Two-player race</h1>
-        <p>Pick an animal each, draw a shared terrain, then tune your settings and race.</p>
+        <p>Win three races to become champion.</p>
       </div>
-      <dl class="race-score" aria-label="Session wins">
-        <div><dt class="race-player first">Player 1 wins</dt><dd id="race-score-first">0</dd></div>
-        <div><dt class="race-player second">Player 2 wins</dt><dd id="race-score-second">0</dd></div>
+      <dl class="race-score" aria-label="Championship score" aria-live="polite">
+        ${slots.map((slot) => `<div class="race-player ${slot}">
+          <dt>${playerNames[slot]}</dt>
+          <dd><span id="race-score-${slot}">0</span>
+            <span class="race-paws" aria-hidden="true">${icon(PawPrint).repeat(winsNeeded)}</span>
+          </dd>
+        </div>`).join('')}
       </dl>
     </div>
+    <p id="race-save-warning" role="status" hidden>Storage is off. Progress lasts until you close or refresh this tab.</p>
 
     <section class="panel race-draft" id="race-draft" aria-labelledby="race-draft-title">
       <h2 id="race-draft-title">Pick your animals</h2>
-      <p>Choose from ${competitors.length} animals. Player 1’s choice sets the event, and Player 2 picks an animal that can compete in it.</p>
+      <p>Player 1 picks first. Player 2 chooses a rival in the same event.</p>
       <div class="race-draft-grid">
         ${slots.map((slot) => `<fieldset class="race-card">
           ${playerHeader(slot)}
-          <label for="race-pick-${slot}">Animal</label>
           <select id="race-pick-${slot}" aria-label="${playerNames[slot]} animal">
             <option value="">Choose an animal</option>
           </select>
@@ -49,8 +65,19 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       </div>
       <div class="race-buttons">
         <button type="button" class="primary" id="race-draw" disabled>Draw a terrain</button>
-        <p id="race-pick-hint" aria-live="polite">Choose Player 1’s animal to see eligible opponents.</p>
+        <p id="race-pick-hint" aria-live="polite"></p>
       </div>
+      <details class="race-rewards">
+        <summary>${icon(Trophy)}<span id="race-reward-hint"></span>${icon(ChevronDown)}</summary>
+        <div id="race-rewards-list"></div>
+        <p id="race-awards-total"></p>
+      </details>
+    </section>
+
+    <section id="race-shuffle" class="panel" hidden aria-label="Drawing a terrain">
+      <p class="micro" role="status">Drawing your terrain…</p>
+      <div class="race-deck" aria-hidden="true" id="race-deck"></div>
+      <button type="button" class="quiet-button" id="race-skip">Skip animation</button>
     </section>
 
     <section id="race-match" hidden aria-labelledby="race-terrain-title">
@@ -65,9 +92,9 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       </div>
 
       <div class="race-layout">
-        <section class="race-tune" aria-labelledby="race-tune-title">
+        <section class="race-tune" id="race-tune" aria-labelledby="race-tune-title">
           <h2 id="race-tune-title">Tune your animals</h2>
-          <p>Age, body profile and technique are hypothetical settings.</p>
+          <p id="race-hint"></p>
           <div id="race-players"></div>
           <div class="race-buttons">
             <button type="button" class="primary" id="race-start">Start race</button>
@@ -75,31 +102,42 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
           </div>
         </section>
 
-        <div class="race-play">
-          <section class="panel race-arena" aria-labelledby="race-arena-title">
-            <div class="panel-head">
-              <h2 id="race-arena-title"></h2>
-              <span id="race-state" class="status">Ready</span>
+        <section class="panel race-arena" aria-labelledby="race-arena-title">
+          <div class="panel-head">
+            <h2 id="race-arena-title"></h2>
+            <span id="race-state" class="status">Ready</span>
+          </div>
+          <div class="scene" id="race-scene">
+            <canvas id="race-canvas" role="img" aria-label="The two animals’ paths in the shared arena"></canvas>
+          </div>
+          <div class="arena-footer race-arena-footer">
+            <div class="legends">
+              <span><b class="stroke sq"></b><span id="race-legend-first"></span></span>
+              <span><b class="stroke bt"></b><span id="race-legend-second"></span></span>
+              <span id="race-previous" hidden><b class="stroke old"></b>Previous race</span>
             </div>
-            <div class="scene" id="race-scene">
-              <canvas id="race-canvas" role="img" aria-label="The two animals’ paths in the shared arena"></canvas>
-            </div>
-            <div class="arena-footer race-arena-footer">
-              <div class="legends">
-                <span><b class="stroke sq"></b><span id="race-legend-first"></span></span>
-                <span><b class="stroke bt"></b><span id="race-legend-second"></span></span>
-                <span id="race-previous" hidden><b class="stroke old"></b>Previous race</span>
-              </div>
-              <button type="button" class="replay" id="race-replay" disabled>Slow replay</button>
-            </div>
-          </section>
-          <section class="panel race-result" id="race-result" hidden aria-labelledby="race-result-title">
-            <h2 id="race-result-title" tabindex="-1"></h2>
-            <p id="race-result-reason" aria-live="polite"></p>
-            <div class="race-result-grid" id="race-result-cards"></div>
-            <p class="race-next">Try changing one player’s setting. Keep the terrain and the other player’s settings fixed so you can compare the paths.</p>
-          </section>
-        </div>
+            <button type="button" class="replay" id="race-replay" disabled>Slow replay</button>
+          </div>
+        </section>
+        <section class="panel race-result" id="race-result" hidden aria-labelledby="race-result-title">
+          <p class="micro" id="race-standing"></p>
+          <h2 id="race-result-title" tabindex="-1"></h2>
+          <p id="race-result-reason" aria-live="polite"></p>
+          <div class="race-result-grid" id="race-result-cards"></div>
+          <div id="race-unlock" hidden></div>
+          <button type="button" class="quiet-button" id="race-adjust" hidden>Adjust settings</button>
+          <div id="race-actions" hidden>
+            <button type="button" class="primary" id="race-next">Next round</button>
+            <button type="button" class="quiet-button" id="race-comeback">Try a comeback</button>
+          </div>
+          <fieldset id="race-practice" hidden>
+            <legend id="race-practice-title"></legend>
+            <p>Can you flip the result? This practice race won’t change the score.</p>
+            <div class="race-card" id="race-edit"></div>
+            <button type="button" class="quiet-button" id="race-cancel">Back to results</button>
+          </fieldset>
+          <p id="race-error" role="status"></p>
+        </section>
       </div>
     </section>`
 
@@ -119,7 +157,15 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
   const redraft = get<HTMLButtonElement>('race-redraft')
   const backButton = get<HTMLButtonElement>('race-back')
   const arena = new Arena(get('race-canvas'))
-  const scores = { first: 0, second: 0 }
+  const tune = get('race-tune')
+  const results = get('race-result')
+  const next = get<HTMLButtonElement>('race-next')
+  const comeback = get<HTMLButtonElement>('race-comeback')
+  const practice = get<HTMLFieldSetElement>('race-practice')
+  const shuffle = get('race-shuffle')
+  let revealTimer = 0
+  let scoredRace: RaceSetup | null = null
+  let challenger: Slot | null = null
   let event: EventKind
   let animals: Record<Slot, RaceAnimal>
   let field: Settings
@@ -130,11 +176,40 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
   let gameSession = 0
 
   const selected = (slot: Slot): Competitor | undefined =>
-    competitors.find(({ animal }) => animal.id === picks[slot].value)
+    roster.find(({ animal }) => animal.id === picks[slot].value)
 
-  picks.first.insertAdjacentHTML('beforeend', events.map((kind) =>
-    `<optgroup label="${eventNames[kind]}">${competitors.filter((item) => item.event === kind)
-      .map(({ animal }) => choose(animal)).join('')}</optgroup>`).join(''))
+  function displayScore() {
+    for (const slot of slots) {
+      const count = get('race-score-' + slot)
+      count.textContent = String(score[slot])
+      count.parentElement!.querySelectorAll('svg').forEach((paw, i) =>
+        paw.classList.toggle('earned', i < score[slot]))
+    }
+  }
+
+  function showRoster() {
+    roster = availableAnimals(score.titles)
+    const id = picks.first.value
+    picks.first.innerHTML = '<option value="">Choose an animal</option>' + events.map((kind) =>
+      `<optgroup label="${eventNames[kind]}">${roster.filter((item) => item.event === kind)
+        .map(({ animal }) => choose(animal)).join('')}</optgroup>`).join('')
+    picks.first.value = id
+    const nextReward = rewards.find((reward) => reward.titles > score.titles)
+    const remaining = nextReward ? nextReward.titles - score.titles : 0
+    get('race-reward-hint').textContent = remaining
+      ? `Next animal in ${remaining} championship${remaining === 1 ? '' : 's'}`
+      : 'All five bonus animals unlocked'
+    get('race-awards-total').textContent =
+      `${score.titles} title${score.titles === 1 ? '' : 's'} earned. Both players can use unlocked animals in this browser.`
+    get('race-rewards-list').innerHTML = rewards.map(({ animal, titles }) => {
+      const locked = score.titles < titles
+      return `<div class="${locked ? 'locked' : ''}">
+        <img src="${assetUrl(animal.id + '.webp')}" alt="">
+        <span>${locked ? icon(LockKeyhole) + ' ' + titles + (titles === 1 ? ' title' : ' titles') : animal.name}</span>
+      </div>`
+    }).join('')
+    refreshDraft()
+  }
 
   function portrait(animal: RaceAnimal) {
     return `<img src="${assetUrl(animal.id + '.webp')}" alt=""><div>
@@ -155,15 +230,15 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
   function refreshDraft() {
     const first = selected('first')
     const oldSecond = picks.second.value
-    const eligible = competitors.filter((item) => item.event === first?.event)
+    const eligible = roster.filter((item) => item.event === first?.event)
     picks.second.innerHTML = '<option value="">Choose an animal</option>' +
       eligible.map(({ animal }) => choose(animal)).join('')
     if (eligible.some(({ animal }) => animal.id === oldSecond)) picks.second.value = oldSecond
     picks.second.disabled = !first
     draw.disabled = !first || !selected('second')
     get('race-pick-hint').textContent = first
-      ? eventNames[first.event] + ' · ' + (draw.disabled ? 'Choose Player 2’s animal.' : 'Three difficulty levels are possible.')
-      : 'Choose Player 1’s animal to see eligible opponents.'
+      ? eventNames[first.event] + ' · ' + (draw.disabled ? 'Choose Player 2’s animal.' : 'Both players race on the same terrain.')
+      : `${roster.length} animals available`
     for (const slot of slots) {
       const selection = selected(slot)
       const preview = get('race-preview-' + slot)
@@ -198,12 +273,15 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
   }
 
   function playerControls(slot: Slot, note: Competitor['note']) {
-    const { label, min, max, step, hint } = techniqueFor(event)
+    const { label, min, max, step } = techniqueFor(event)
     const value = event === 'flight' ? field.speed : event === 'jump' ? field.angle : 100
     const id = 'race-' + slot
     return `<fieldset class="race-card">
       ${playerHeader(slot)}
-      <div class="race-portrait">${portrait(animals[slot])}</div>
+      <div class="race-portrait">
+        <img src="${assetUrl(animals[slot].id + '.webp')}" alt="">
+        <strong>${animals[slot].name}</strong>
+      </div>
       <div class="race-selects">
         <label for="${id}-age">Age<select id="${id}-age">${ageOptions}</select></label>
         <label for="${id}-sex">Body profile<select id="${id}-sex">${sexOptions}</select></label>
@@ -213,53 +291,95 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
         <output id="${id}-value" for="${id}-technique"></output>
       </div>
       <input class="slider" type="range" id="${id}-technique"
-        min="${min}" max="${max}" step="${step}" value="${value}" aria-describedby="${id}-hint">
-      <small id="${id}-hint">${hint}</small>
-      ${note ? `<details class="race-species-details"><summary>Species note</summary>${fieldNote(note)}</details>` : ''}
+        min="${min}" max="${max}" step="${step}" value="${value}" aria-describedby="race-hint">
+      ${note ? `<details class="race-species-details"><summary>Species note ${icon(ChevronDown)}</summary>${fieldNote(note)}</details>` : ''}
     </fieldset>`
   }
 
   function setBusy(value: boolean) {
     busy = value
-    start.disabled = value
+    start.disabled = value || !!challenger
+    practice.disabled = value
+    next.disabled = comeback.disabled = get<HTMLButtonElement>('race-adjust').disabled = value
     redraft.disabled = value
     replay.disabled = value || !last
     get('race-players').querySelectorAll('fieldset').forEach((card) => (card.disabled = value))
   }
 
-  function renderResult(run: Recording) {
+  function awardRound(winner: Slot) {
+    challenger = winner === 'first' ? 'second' : 'first'
+    score = scoreRace(score, winner)
+    get('race-save-warning').hidden = saveSeries(score)
+    displayScore()
+    const won = champion(score)
+    next.textContent = won ? 'New championship' : 'Next round'
+    comeback.textContent = playerNames[challenger] + ' · Try a comeback'
+    const reward = won && rewards.find((item) => item.titles === score.titles)
+    const unlock = get('race-unlock')
+    unlock.hidden = !reward
+    if (reward) {
+      const { animal, note } = reward
+      unlock.innerHTML = `<img src="${assetUrl(animal.id + '.webp')}" alt="">
+        <strong>${animal.name} unlocked!</strong>
+        <p>${note.fact} <a href="${note.source.url}" target="_blank" rel="noopener noreferrer">Source</a></p>`
+    }
+  }
+
+  function renderResult(run: Recording, change: string) {
     const result = raceOutcome(run)
     const title = get('race-result-title')
     const winner = result === 'first' || result === 'second' ? result : null
+    if (winner && !change) awardRound(winner)
+    const won = champion(score)
+    const standing = get('race-standing')
+    const leader = score.first > score.second ? 'first' : 'second'
+    const margin = `${Math.max(score.first, score.second)}–${Math.min(score.first, score.second)}`
+    if (change) standing.textContent = 'Practice · Score unchanged'
+    else if (!winner) standing.textContent = 'No point · Try again'
+    else if (won) standing.textContent = `Final score · ${margin}`
+    else if (score.first === score.second) standing.textContent = `Series tied ${margin}`
+    else standing.textContent = `${playerNames[leader]} leads ${margin}`
     title.textContent = winner
       ? playerNames[winner] + ' wins with ' + animals[winner].name
       : result === 'tie' ? 'It’s a tie' : 'No winner this race'
+    if (change && winner && winner === challenger) title.textContent = playerNames[winner] + ' made a comeback!'
+    if (!change && won) title.innerHTML = `${icon(Trophy)} ${playerNames[won]} wins the championship!`
     const bothFinished = run.attempts.first.reached && run.attempts.second.reached
-    get('race-result-reason').textContent = winner
+    get('race-result-reason').textContent = change || (winner
       ? bothFinished ? 'Both reached the goal. The faster finish wins.' : 'Only one animal reached the goal.'
-      : result === 'tie' ? 'Both reached the goal in the same recorded time.' : 'Neither animal reached the goal.'
+      : result === 'tie' ? 'Both finished at the same time.' : 'Neither animal reached the goal.')
     get('race-result-cards').innerHTML = slots.map((slot) => `
       <div><strong class="race-player ${slot}">${playerNames[slot]} · ${animals[slot].name}</strong>
       <p>${outcome(run.attempts[slot].reached)}</p>
-      <span>${raceMeasurement(run.attempts[slot], event)}</span></div>`).join('')
-    get('race-result').hidden = false
-    if (winner) {
-      get('race-score-' + winner).textContent = String(++scores[winner])
+      <span>${raceMeasurement(run.attempts[slot], event)}</span>
+      ${change && slot === challenger && previous
+        ? `<small>Before · ${raceMeasurement(previous.attempts[slot], event)}</small>` : ''}</div>`).join('')
+    results.hidden = false
+    results.classList.toggle('settled', !!challenger)
+    tune.hidden = redraft.hidden = !!challenger
+    get('race-adjust').hidden = !!challenger
+    get('race-actions').hidden = !challenger
+    practice.hidden = true
+    comeback.hidden = !!change
+    if (change) get('race-unlock').hidden = true
+    title.focus({ preventScroll: true })
+    results.scrollIntoView({ block: 'nearest' })
+    if (winner && (!change || winner === challenger)) {
       celebrate()
       burstConfetti(title)
     }
-    title.focus({ preventScroll: true })
   }
 
-  function play(run: Recording, slow = false) {
+  function play(run: Recording, slow = false, change = '') {
     setBusy(true)
     get('race-state').textContent = slow ? 'Replay · ¼ speed' : 'Racing'
     get('race-note').textContent = slow ? 'Playing the recorded race.' : 'Recording both paths.'
     const trace = slow ? previous : last
     get('race-previous').hidden = !trace
-    if (!slow) get('race-result').hidden = true
-    if (get('race-scene').getBoundingClientRect().bottom > window.innerHeight)
-      get('race-scene').scrollIntoView({ block: 'center' })
+    if (!slow && !change) results.hidden = true
+    const scene = get('race-scene')
+    const bounds = scene.getBoundingClientRect()
+    if (bounds.bottom > window.innerHeight || bounds.top < 0) scene.scrollIntoView({ block: 'center' })
     const started = performance.now()
     function tick(now: number) {
       const time = Math.min(run.duration, (now - started) / (slow ? 4000 : 1000))
@@ -274,13 +394,27 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       if (!slow) {
         previous = last
         last = run
-        renderResult(run)
+        renderResult(run, change)
       }
       setBusy(false)
     }
     frame = requestAnimationFrame(tick)
   }
 
+  function reveal() {
+    clearTimeout(revealTimer)
+    shuffle.hidden = true
+    match.hidden = false
+    setBusy(false)
+    paint()
+    get('race-terrain-title').focus({ preventScroll: true })
+    // Keep the drawing and Start race together on laptop screens.
+    const terrain = get('race-terrain')
+    const block = tune.getBoundingClientRect().bottom > window.innerHeight ? 'start' : 'nearest'
+    terrain.scrollIntoView({ block })
+  }
+
+  get('race-skip').addEventListener('click', reveal)
   picks.first.addEventListener('change', refreshDraft)
   picks.second.addEventListener('change', refreshDraft)
   draw.addEventListener('click', () => {
@@ -295,6 +429,11 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     const background = `url('${assetUrl(settings.challenge + '.webp')}')`
     field = settings
     last = previous = null
+    challenger = null
+    scoredRace = null
+    tune.hidden = redraft.hidden = false
+    practice.hidden = get('race-unlock').hidden = true
+    get('race-error').textContent = ''
     get('race-terrain').style.setProperty('--race-art', background)
     get('race-scene').style.backgroundImage = background
     get('race-difficulty').textContent = difficulty + ' · ' + eventNames[event]
@@ -305,6 +444,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       : event === 'jump' ? `Shared gap · ${settings.distance} m`
         : `Shared finish · ${settings.distance} m in ${settings.seconds} s`
     get('race-arena-title').textContent = course.place
+    get('race-hint').textContent = 'Hypothetical settings · ' + techniqueFor(event).hint
     get('race-players').innerHTML =
       playerControls('first', first.note) + playerControls('second', second.note)
     for (const slot of slots) {
@@ -316,41 +456,82 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     get('race-state').textContent = 'Ready'
     get('race-note').textContent = ''
     draft.hidden = true
-    match.hidden = false
-    setBusy(false)
-    paint()
-    get('race-terrain-title').focus()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal()
+    // The draw is already fixed. Skipping the animation cannot change the course.
+    get('race-deck').innerHTML = course.terrains.map((item) =>
+      `<div style="--race-art:${background}">${item.name}</div>`).join('')
+    shuffle.hidden = false
+    get('race-skip').focus({ preventScroll: true })
+    shuffle.scrollIntoView({ block: 'nearest' })
+    revealTimer = window.setTimeout(reveal, 2000)
   })
-  redraft.addEventListener('click', () => {
+
+  function pickAgain() {
+    if (busy) return
+    if (champion(score)) {
+      score = newSeries(score.titles)
+      displayScore()
+      picks.first.value = picks.second.value = ''
+      showRoster()
+    }
     match.hidden = true
     draft.hidden = false
-    picks.first.focus()
+    picks.first.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
+
+  get('race-adjust').addEventListener('click', () => {
+    tune.scrollIntoView({ block: 'start' })
+    get('race-first-age').focus({ preventScroll: true })
+  })
+  redraft.addEventListener('click', pickAgain)
+  next.addEventListener('click', pickAgain)
+  comeback.addEventListener('click', () => {
+    if (busy || !scoredRace || !challenger) return
+    get('race-actions').hidden = true
+    practice.hidden = false
+    get('race-practice-title').textContent = `${playerNames[challenger]} · ${animals[challenger].name}`
+    setupComeback(get('race-edit'), scoredRace, challenger, event, runRace)
+    practice.scrollIntoView({ block: 'nearest' })
+  })
+  get('race-cancel').addEventListener('click', () => {
+    practice.hidden = true
+    get('race-actions').hidden = false
+    comeback.focus()
   })
   get('race-players').addEventListener('input', () => {
     for (const slot of slots) updateTechnique(slot)
     if (last) get('race-note').textContent = 'Settings changed. Start a new race to test them.'
     else paint()
   })
-  start.addEventListener('click', async () => {
-    if (busy) return
+  async function runRace(setup: RaceSetup, change = '') {
+    if (busy || Boolean(challenger) !== Boolean(change)) return
     setBusy(true)
     const activeSession = gameSession
     try {
       await initializePhysics()
       if (activeSession !== gameSession) return
-      play(simulateRace(readSettings(), {
-        first: { animal: animals.first, technique: get<HTMLInputElement>('race-first-technique').valueAsNumber },
-        second: { animal: animals.second, technique: get<HTMLInputElement>('race-second-technique').valueAsNumber },
-      }))
+      if (!change) scoredRace = setup
+      play(simulateRace(setup.settings, setup.lineup), false, change)
     } catch {
       if (activeSession !== gameSession) return
-      get('race-note').textContent = 'The race could not start. Try again.'
+      get(change ? 'race-error' : 'race-note').textContent = 'The race could not start. Try again.'
       setBusy(false)
     }
+  }
+  start.addEventListener('click', () => {
+    void runRace({
+      settings: readSettings(),
+      lineup: {
+        first: { animal: animals.first, technique: get<HTMLInputElement>('race-first-technique').valueAsNumber },
+        second: { animal: animals.second, technique: get<HTMLInputElement>('race-second-technique').valueAsNumber },
+      },
+    })
   })
   replay.addEventListener('click', () => { if (last && !busy) play(last, true) })
   backButton.addEventListener('click', back)
-  refreshDraft()
+  showRoster()
+  displayScore()
 
   return {
     open() {
@@ -360,6 +541,11 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     },
     close() {
       gameSession++
+      if (!shuffle.hidden) {
+        clearTimeout(revealTimer)
+        shuffle.hidden = true
+        draft.hidden = false
+      }
       cancelAnimationFrame(frame)
       frame = 0
       if (busy) {

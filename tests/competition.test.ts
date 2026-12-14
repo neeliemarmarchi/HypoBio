@@ -4,11 +4,12 @@ import { challenges, terrainFor } from '../src/challenges'
 import { competitors, drawCourse, events, raceOutcome } from '../src/competitionRules'
 import { initializePhysics, simulateRace } from '../src/model'
 import { initialSettings } from '../src/settings'
-import { raceSpecies } from '../src/raceSpecies'
+import { availableAnimals, champion, newSeries, readSeries, scoreRace } from '../src/championship'
+import { raceSpecies, rewards } from '../src/raceSpecies'
 
 before(async () => { await initializePhysics() })
 
-test('all eighteen animals are selectable and every event can draw all three difficulty levels', () => {
+test('all eighteen starting animals are selectable and every event can draw all three difficulty levels', () => {
   assert.equal(new Set(competitors.map(({ animal }) => animal.id)).size, 18)
   for (const event of events) {
     const draws = [0.1, 0.5, 0.9].map((n) => drawCourse(event, () => n))
@@ -54,7 +55,7 @@ test('finish times resolve a race and a mirrored matchup can tie', () => {
 })
 
 test('each additional species can finish an attempt on every difficulty', () => {
-  for (const { animal, event, note } of raceSpecies) {
+  for (const { animal, event, note } of [...raceSpecies, ...rewards]) {
     const opponent = competitors.find((item) => item.event === event && item.animal.id !== animal.id)!
     for (const random of [0.1, 0.5, 0.9]) {
       const { settings } = drawCourse(event, () => random)
@@ -66,4 +67,34 @@ test('each additional species can finish an attempt on every difficulty', () => 
     }
     assert.match(note.source.url, /^https:\/\//)
   }
+})
+
+test('a championship needs three decisive wins, then stays final until a new series', () => {
+  let score = newSeries()
+  for (const result of ['no-finish', 'first', 'second', 'tie', 'second', 'first'] as const)
+    score = scoreRace(score, result)
+  assert.deepEqual(score, { first: 2, second: 2, titles: 0 })
+  assert.equal(champion(score), undefined)
+  score = scoreRace(score, 'second')
+  assert.equal(champion(score), 'second')
+  assert.deepEqual(score, { first: 2, second: 3, titles: 1 })
+  assert.deepEqual(scoreRace(score, 'first'), score)
+  assert.deepEqual(newSeries(score.titles), { first: 0, second: 0, titles: 1 })
+})
+
+test('shared unlocks preserve all 18 starters and appear only at their milestones', () => {
+  assert.deepEqual(availableAnimals(0), competitors)
+  assert.deepEqual(rewards.map(({ titles }) => titles), [1, 3, 5, 7, 10])
+  for (const { animal, titles } of rewards) {
+    assert.ok(!availableAnimals(titles - 1).some((choice) => choice.animal.id === animal.id))
+    assert.ok(availableAnimals(titles).some((choice) => choice.animal.id === animal.id))
+  }
+  assert.equal(new Set(availableAnimals(100).map(({ animal }) => animal.id)).size, 23)
+})
+
+test('valid progress resumes, and corrupted or impossible scores start fresh', () => {
+  const score = { first: 2, second: 1, titles: 3 }
+  assert.deepEqual(readSeries(JSON.stringify(score)), score)
+  for (const raw of [null, '{', 'null', ...[3, -1, 0.5, '1'].map(first => JSON.stringify({ ...score, first }))])
+    assert.deepEqual(readSeries(raw), newSeries())
 })

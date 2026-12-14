@@ -49,7 +49,7 @@ export function techniqueFor(event: EventKind) {
   return {
     label: event === 'swim' ? 'Paddling effort' : 'Stride effort',
     unit: '%', min: 80, max: 120, step: 5,
-    hint: 'A hypothetical change to how hard the animal pushes.',
+    hint: 'Set how hard each animal pushes.',
   }
 }
 
