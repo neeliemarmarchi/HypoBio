@@ -1,0 +1,303 @@
+.an-card {
+  display: flex;
+  flex-direction: column;
+}
+.an-note {
+  display: flex;
+  flex-flow: column;
+  flex: 1;
+  gap: 10px;
+}
+.an-note-actions,
+.terrain-head,
+.terrain-title,
+.race-focus,
+.race-key,
+.race-key > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.an-note-actions,
+.terrain-head,
+.terrain-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.an-note-actions {
+  margin-top: auto;
+}
+.an-note-actions .quiet-button,
+.an-terrains .quiet-button {
+  padding: 7px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.an-note-actions .compare-terrain,
+#play-race {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--tint-edge);
+}
+.an-note-actions .compare-terrain:hover,
+#play-race:hover {
+  background: var(--tint-hover);
+}
+.terrain-title {
+  margin: 12px 0;
+  gap: 6px;
+}
+#anatomy .terrain-title h3 {
+  font-size: 1.7rem;
+  outline: none;
+}
+.terrain-title strong {
+  font: 500 0.88rem var(--mono);
+  color: var(--accent);
+}
+.race-setup {
+  display: grid;
+  grid-template-columns: 1.55fr minmax(220px, 1fr);
+  align-items: center;
+  gap: 22px;
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+}
+.race-focus img {
+  width: 21%;
+  height: 75px;
+  object-fit: contain;
+}
+.race-focus strong {
+  font-size: 0.96rem;
+}
+.race-focus p {
+  margin-top: 2px;
+}
+.race-setup .an-scale {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+#anatomy .race-setup output {
+  font-size: 1rem;
+}
+.race-setup .slider {
+  margin: 4px 0;
+}
+#race-reset {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--text);
+}
+#anatomy .race-question {
+  margin: 12px 0 8px;
+  font-size: 0.89rem;
+}
+.terrain-table {
+  --race-width: 26%;
+  display: grid;
+  gap: 4px;
+}
+.race-columns,
+.race-row {
+  display: grid;
+  grid-template-columns: var(--race-width) repeat(3, minmax(0, 1fr));
+  text-align: center;
+  align-items: stretch;
+}
+.race-columns {
+  margin: 6px 0 1px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.race-columns span:first-child {
+  text-align: left;
+  padding-left: 13px;
+}
+.race-percent {
+  color: var(--accent);
+}
+.race-row {
+  padding: 0;
+  width: 100%;
+  background: var(--well);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 0.88rem;
+}
+.race-row[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.race-row:hover {
+  border-color: var(--accent);
+  background: var(--tint-hover);
+}
+.race-values {
+  display: contents;
+}
+.race-land,
+.race-metric {
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 12px;
+  flex-direction: column;
+  line-height: 1.4;
+}
+.race-land {
+  align-items: start;
+  text-align: left;
+}
+.race-land b {
+  font-size: 0.94rem;
+}
+.race-land span {
+  font-size: 0.82rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.race-metric {
+  align-items: center;
+  border-left: 1px solid var(--line);
+}
+.race-metric strong {
+  font: 500 0.91rem var(--mono);
+}
+.race-metric small {
+  display: none;
+}
+.race-metric:nth-child(2) {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+#anatomy #race-summary {
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.race-watch {
+  margin-top: 15px;
+  scroll-margin-bottom: 12px;
+}
+.race-watch h4 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.race-watch .scene {
+  height: clamp(252px, 31vh, 320px);
+  margin-top: 9px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#anatomy #race-explanation {
+  margin-top: 5px;
+}
+.race-key {
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin: 8px 0;
+  color: var(--text);
+  font-size: 0.84rem;
+}
+.race-key > span {
+  gap: 6px;
+}
+@media (max-width: 740px) {
+  .race-setup {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 10px;
+  }
+  .race-setup .slider {
+    margin: 8px 0;
+  }
+  .race-focus {
+    align-items: start;
+  }
+  .race-focus img {
+    width: 18%;
+    height: 50px;
+  }
+  .race-land,
+  .race-metric {
+    padding: 8px 4px;
+  }
+  .race-metric strong {
+    font-size: 0.84rem;
+  }
+  .race-land {
+    padding-left: 8px;
+  }
+}
+@media (max-width: 570px) {
+  .race-columns {
+    display: none;
+  }
+  .race-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .race-land {
+    grid-column: 1/-1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+  }
+  .race-metric {
+    padding: 6px 2px;
+    border-top: 1px solid var(--line);
+  }
+  .race-metric:first-child {
+    border-left: none;
+  }
+  .race-metric small {
+    display: block;
+    color: var(--text);
+    font-size: 0.76rem;
+  }
+  .race-metric:nth-child(2) small {
+    color: var(--accent);
+  }
+  .race-watch h4 {
+    font-size: 0.96rem;
+  }
+  .race-key {
+    font-size: 0.8rem;
+  }
+  .terrain-head {
+    gap: 5px;
+  }
+  #anatomy .terrain-head .micro {
+    font-size: 0.64rem;
+    letter-spacing: 0;
+  }
+  .an-note-actions .quiet-button,
+  .an-terrains .quiet-button {
+    font-size: 0.86rem;
+    padding: 8px;
+  }
+  .race-focus {
+    display: block;
+  }
+  .race-focus img {
+    float: left;
+    margin-right: 9px;
+  }
+  .race-focus strong {
+    display: block;
+    line-height: 1.3;
+  }
+  .race-focus p {
+    clear: both;
+  }
+}

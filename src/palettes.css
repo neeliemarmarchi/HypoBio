@@ -1,0 +1,245 @@
+/* The page and each swatch use the same palette. */
+:root,
+[data-palette='forest'] {
+  color-scheme: dark;
+  --bg: #101715;
+  --header: #151e19;
+  --surface: #19221e;
+  --well: #131d18;
+  --card: #202c24;
+  --line: #354239;
+  --edge: #47584b;
+  --track: #49594d;
+  --ink: #f0f3eb;
+  --text: #cdd8ce;
+  --dim: #aebbad;
+  --accent: #c5f188;
+  --on-accent: #1c2c19;
+  --accent-hover: #d6ffa2;
+  --accent-disabled: #a7c988;
+  --photo-accent: var(--accent);
+  --logo: none;
+  --stage: #1a2922;
+}
+
+[data-palette='blue'] {
+  --bg: #0b1932;
+  --header: #102447;
+  --surface: #152d52;
+  --well: #102443;
+  --card: #1b3963;
+  --line: #30517b;
+  --edge: #446792;
+  --track: #50749e;
+  --ink: #f5f9ff;
+  --text: #d0e3ff;
+  --dim: #afc7e8;
+  --accent: #ffda58;
+  --on-accent: #182641;
+  --accent-hover: #ffe884;
+  --accent-disabled: #d8be6a;
+  --photo-accent: #ffe479;
+  --logo: hue-rotate(-34deg) saturate(1.6);
+  --stage: #122641;
+}
+
+[data-palette='pink'] {
+  color-scheme: light;
+  --bg: #fff2f7;
+  --header: #fff;
+  --surface: #fff;
+  --well: #fff7fa;
+  --card: #fff8fc;
+  --line: #efd3e0;
+  --edge: #dbb5c6;
+  --track: #dbbaca;
+  --ink: #39172c;
+  --text: #5f374f;
+  --dim: #775469;
+  --accent: #bd165c;
+  --on-accent: #fff;
+  --accent-hover: #a90e50;
+  --accent-disabled: #a75477;
+  --photo-accent: #ffbbd9;
+  --logo: hue-rotate(252deg) saturate(1.8) brightness(0.94);
+  --stage: #362437;
+  --amber: #994718;
+  --violet: #7041a3;
+  --miss: #a53c21;
+  --gravity: #9f4e21;
+  --lift: #2b7041;
+  --drag: #126693;
+  --drive: #795a0e;
+}
+
+[data-palette='teal'] {
+  --bg: #062326;
+  --header: #0b3033;
+  --surface: #10383a;
+  --well: #092c2e;
+  --card: #154345;
+  --line: #2b5556;
+  --edge: #407073;
+  --track: #497779;
+  --ink: #effefb;
+  --text: #d0eae7;
+  --dim: #aacdca;
+  --accent: #ffab65;
+  --on-accent: #322113;
+  --accent-hover: #ffc18c;
+  --accent-disabled: #d99b70;
+  --photo-accent: #ffbc83;
+  --logo: hue-rotate(-74deg) saturate(1.95) brightness(0.93);
+  --stage: #0a3031;
+}
+
+:root {
+  --hover: color-mix(in srgb, var(--ink) 6%, var(--card));
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --tint-hover: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --tint-edge: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --muted-button: color-mix(in srgb, var(--ink) 60%, var(--surface));
+}
+
+/* Keep the series distinct on the dark illustrations, even in the light palette. */
+:root:not([data-palette='pink']) {
+  --amber: #f4b46c;
+  --violet: #c5adeb;
+  --miss: #ffb897;
+  --gravity: #ffb977;
+  --lift: #a8ec92;
+  --drag: #9fdcfc;
+  --drive: #f6e796;
+}
+
+.brand img,
+.page-foot img {
+  filter: var(--logo);
+}
+#palette-picker {
+  position: relative;
+}
+#palette-toggle {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--accent);
+  background: var(--card);
+}
+#palette-toggle:hover,
+#palette-toggle[aria-expanded='true'] {
+  background: var(--tint);
+  border-color: var(--tint-edge);
+}
+#palette-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(244px, 92vw);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 24%);
+  background: var(--surface);
+  display: grid;
+  gap: 4px;
+}
+#palette-title {
+  padding: 3px 8px 7px;
+  font: 600 1.35rem/1.15 var(--title);
+}
+#palette-menu label {
+  display: flex;
+  position: relative;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+#palette-menu label:hover {
+  background: var(--hover);
+}
+#palette-menu input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#palette-menu label:has(:checked) {
+  color: var(--accent);
+  border-color: var(--tint-edge);
+  background: var(--tint);
+  font-weight: 700;
+}
+#palette-menu label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#palette-menu .lucide {
+  stroke-width: 2.4;
+  margin-left: auto;
+  visibility: hidden;
+}
+#palette-menu :checked ~ .lucide {
+  visibility: visible;
+}
+.swatch {
+  width: 34px;
+  height: 22px;
+  background: linear-gradient(115deg, var(--header) 49%, var(--accent) 51%);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--muted-button);
+}
+/* On phones, fit the choices into two rows below the tagline. */
+@media (max-width: 760px) {
+  .topinner {
+    position: relative;
+  }
+  #palette-picker {
+    position: static;
+  }
+  #palette-menu {
+    top: calc(100% + 4px);
+    width: min(100%, 364px);
+    max-height: calc(100dvh - 94px);
+    padding: 8px;
+    grid-template-columns: 1fr 1fr;
+  }
+  #palette-title {
+    grid-column: 1 / -1;
+    font-size: 1.2rem;
+    padding-block: 0 4px;
+  }
+  #palette-menu label {
+    gap: 6px;
+    font-size: 0.8rem;
+    padding: 5px;
+  }
+  #palette-menu .lucide {
+    width: 14px;
+  }
+  .swatch {
+    width: clamp(18px, 6vw, 26px);
+    height: 18px;
+    flex: none;
+  }
+}
+@media (max-width: 350px) {
+  #palette-menu label {
+    font-size: 0.75rem;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+}

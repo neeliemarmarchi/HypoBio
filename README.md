@@ -1,2 +1,98 @@
 # HypoBio
-Remix nature. Test the limits.
+
+**Remix nature. Test the limits.** Students predict how 12 animals will move across six landscapes. The first challenge, *Animal Hypotheticals*, compares a northern flying squirrel and a big brown bat.
+
+
+## Learning in action
+
+[View the six gameplay screenshots](screenshots/README.md). They show a prediction, a slow replay, a coach explanation and a test of squirrel membrane area.
+
+## GitHub Pages
+
+The deployment workflow builds the game for this repository’s GitHub Pages URL. It uses the in-browser rule-based coach, so it needs no API key. For initial setup, a repository administrator can choose **Settings → Pages → Source → GitHub Actions**, then run **Deploy HypoBio** from the **Actions** tab. After that, pushes to `main` publish new builds automatically.
+
+## Run it
+
+Use Node.js 22.12+ and npm. From this folder, run:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The simulation, illustrations, fonts, replay and rule-based coach run without a model key.
+
+Use **Color palette** beside the speaker to switch between green and black, blue and yellow, pink and white, or teal and orange. The browser saves the palette separately from progress. The [color variables](src/palettes.css) control the interface while the animal illustrations and environments keep their natural colors.
+
+Use the speaker beside **Progress** to mute or enable the button pops and quiet two-note chime. [sound.ts](src/sound.ts) creates both locally using Web Audio. The browser remembers your choice. A new correct prediction earns a brief [confetti burst](src/confetti.ts) beside the message. Reduced motion keeps the checkmark without the animation. Replays and saved results skip both effects.
+
+For AI coaching, copy `.env.example` to `.env`, set `COACH_API_KEY`, and restart Vite. `COACH_ENDPOINT` is the full URL of a Chat Completions-compatible endpoint that accepts JSON responses. `COACH_MODEL` selects the model. The server sends predictions, settings, numerical outcomes, assumptions and cited facts. Only explanatory text returns to the coach panel. A missing key, timeout or invalid response selects the labeled rule-based explanation.
+
+## Explore the six challenges
+
+Choose a landscape at the top of the page. The game uses five regions, with the Americas represented by a northern forest and a South American wetland.
+
+| Region | Challenge | Pair | Change the terrain |
+| --- | --- | --- | --- |
+| Americas · North | Forest flight | Northern flying squirrel and big brown bat | Launch from level ground, a ridge or a hollow. |
+| Africa | Savanna sprint | Cheetah and Thomson’s gazelle | Compare grassland, loose sand and an uphill trail. |
+| Asia | Ravine leap | Snow leopard and bharal | Compare rock, ice and a higher landing ledge. |
+| Europe | Meadow dash | Red fox and European hare | Try short grass, soft mud or a hill. |
+| Oceania | Outback bound | Red kangaroo and emu | Change hard earth to sand or a slope. |
+| Americas · South | River crossing | Jaguar and capybara | Swim in still water, upstream or downstream. |
+
+**Animal profiles** lets you select an age and sex independently for each animal. Reference selects the baseline mass. Female and male select two example individuals with different masses. Juveniles use 85% of adult length and 72% effort. Older adults use 84% effort. These are hypothetical presets. The model applies physical traits to motion. A result cannot establish which sex or age group performs better in nature.
+
+**Progress** counts completed challenges, runs and correct predictions for this browser. Replays and unfinished attempts do not count. Each pair retains its two most recent settings, predictions and outcomes in local storage. The solver reconstructs these paths when you revisit a challenge. Resetting the controls preserves your record. If local storage is unavailable, progress lasts for the current visit.
+
+[Challenge data](src/challenges.ts) contains the hypothetical individual masses, terrain effects and movement parameters. [Field notes](src/fieldFacts.ts) cite each animal fact and appear in the Field guide. On timed courses Rapier applies a forward push and speed-dependent resistance along the trail or river. Ground or water supports the animal. Hills add a backward gravity component. A swim uses speed relative to the current. A leap uses a fixed launch angle and takeoff speed followed by gravity. The body must clear the far lip within three seconds. Lanes are separated visually for comparison, and half-second dots show changes in pace.
+
+## Animal Care
+
+In Forest flight, put the target at 8 m and run with the starting profiles. Choose **Animal Care** below the arena. Tap each numbered sign to highlight a body region, select one of three explanations and choose **Watch care**. Pause, jump between stages or replay. With reduced motion the player advances one step at a time. If both animals miss, switch animals at the top. **Back to experiment** keeps the result, trace and progress.
+
+The [case data](src/careCases.ts) separates the recorded endpoint from the fictional observations. The solver cannot tell whether an animal was injured. The first story depends on how the attempt ended. **Try another case** cycles through three interpretations of the same run, with new clues for each. A possible injury brings in trained professionals. Short rests and steady movement use observation from a distance. The [illustrations](src/careArt.ts) use the same anatomical landmarks as the viewer. The monitor and dressing are symbols, and the skeleton shows reference anatomy. The [page](src/care.ts) keeps the quiz and animation separate from the solver, coach and saved scores.
+
+The [University of Illinois Wildlife Medical Clinic](https://vetmed.illinois.edu/wildlife/time-to-triage/) describes observation, clinical checks and assessing movement during recovery. The [Wildlife Center of Virginia](https://www.wildlifecenter.org/help-advice/sick-and-injured-wildlife) and [CDC](https://www.cdc.gov/rabies/prevention/bats.html) inform the safety reminders. Children should keep their distance and tell an adult.
+
+## Animal anatomy
+
+Open **Animal anatomy** beneath any arena. Pick **Outside**, **Muscles** or **Bones**. The numbered points pulse once in sequence when you switch layers, unless your device requests reduced motion. Drag **Reveal** to compare layers, then select a numbered point or its matching label. Each of the 24 [anatomy notes](src/anatomyNotes.ts) links to a source. The [landmarks](src/landmarks.ts) locate selected movement structures in simplified diagrams.
+
+After an experiment, **Test one trait** reruns one animal from the last completed run. Try a 4 m target in the forest. Compare the squirrel at 50%, 100% and 150% membrane area. It can miss both below and above the zone. Use the arrow keys for small steps, Home or End for the extremes, and Escape to close.
+
+The [trial](src/traitLab.ts) varies effective membrane area, the bat’s maximum wing force, takeoff speed, running push or paddling force. All changes are hypothetical. Rapier calculates the whole animal’s movement. It cannot single out a bone or muscle as the cause of a win in nature. The trial leaves both recorded paths, predictions, controls, progress and the coach’s evidence intact.
+
+### Connect anatomy to race performance
+
+Run **Savanna sprint** with its starting settings. Open **Animal anatomy**, choose **Long hind legs** under the cheetah and select **Compare terrains**. Try **120% leg push**. On the uphill trail, the cheetah goes from 44.73 m at the time limit to finishing 48 m in 3.74 s. On loose sand it still falls 1.77 m short. Try **130%** to find out whether it finishes on sand. Choose **Watch race** on any row to compare the new paths with the faint 100% traces.
+
+The [terrain comparison](src/terrainLab.ts) repeats the last run on three surfaces. Each row compares the same animal at 100% and at the selected percentage on that surface. The other animal keeps its original traits. The slider starts at 120% unless you already changed this animal in **Test one trait**. Times show finishes and distances show unfinished races. Flights and jumps show final height, or distance traveled for a fall or timeout. The anatomy notes explain which structures relate to the modeled trait and which effects the model leaves out.
+
+## How the forest flight works
+
+- [model.ts](src/model.ts) runs two independent Rapier worlds with the same conditions at **120 fixed steps per second**. Both animals launch horizontally. The first recorded overlap with the target, tree or ground ends a flight. Target contact takes priority where the target meets the trunk. Flights time out after 8 s.
+- The squirrel receives lift perpendicular to its air-relative velocity and drag against it. Both scale with airspeed squared and deployed area. The bat steers toward the target with powered lift and forward thrust, limited to 16 m/s² of combined wing acceleration and a requested climb speed of 2.3 m/s. These aerodynamic coefficients and controller limits are hypothetical.
+- [science.ts](src/science.ts) keeps the evidence, assumptions and numerical model constants together. At size factor `s` and mass multiplier `m`, squirrel mass is `0.0927 × s³ × m` kg and estimated membrane area is `0.0154 × s²` m². This assumes constant density and unchanged proportions before applying the independent mass adjustment.
+- The baseline combines measurements from several studies. In the 12 m, still-air trial, the modeled squirrel travels **1.978 m forward per metre lost**, close to the field benchmark of **1.98**. This checks one whole-flight ratio. Individual flights and animals vary. [Vernes (2001)](https://doi.org/10.1644/1545-1542(2001)082%3C1026%3AGPOTNF%3E2.0.CO%3B2)
+- [scene.ts](src/scene.ts) projects metres to pixels using the same scale on both axes. It draws each recorded position and force, including during quarter-speed replay. The illustrations are enlarged for visibility. [evidence.ts](src/evidence.ts) compares the numerical records. [coach.ts](server/coach.ts) handles the model request.
+
+The Field guide cites each measurement beside its value. The reference mass, launch-speed measurements and effective wing-area estimate come from [Bahlman et al.](https://doi.org/10.1098/rsif.2012.0794). The representative 15 g bat uses the midpoint of the reported adult means. [Chiu et al.](https://doi.org/10.1242/jeb.044818) The wing anatomy and powered-flight description follow the [National Park Service](https://www.nps.gov/subjects/bats/how-bats-fly.htm). The solver applies fresh forces each step as described in the [Rapier guide](https://rapier.rs/docs/user_guides/javascript/rigid_body_forces_and_impulses/).
+
+## 60-second demo
+
+| Time | Action |
+| --- | --- |
+| 0–10 s | Leave the target at 4 m. Predict **Both animals** and run. |
+| 10–25 s | Read both results. The squirrel finishes around 3.7 m, within the 1.1 m tall target zone. |
+| 25–40 s | Move only target height to **8 m**. Predict **Bat only** and run again. Follow the faint first paths. The squirrel repeats its glide and misses the raised target. |
+| 40–50 s | Turn on **Force arrows** and choose **Slow replay**. Watch how the bat steers toward the higher zone. |
+| 50–60 s | Select **Why did this happen?** Compare the two recorded heights, then try the coach’s one-condition follow-up. |
+
+**Terrain demo.** Open Ravine leap and set the width to 8.5 m. Predict and run on bare rock. Change only the terrain to Higher ledge. The snow leopard follows the same path but misses the higher edge. Open Progress to see the two outcomes.
+
+## Verify or extend
+
+Run `npm test` for calibration, repeatability, scaling, replay sampling, terrain, profiles, progress, endpoint payload and fallback checks. Run `npx playwright install chromium` once, then `npm run test:browser` for keyboard, all six challenges, saved progress and 360 px browser tests. An installed Chrome can be used with `PW_CHANNEL=chrome npm run test:browser`. The model endpoint integration test uses a deterministic test double.
+
+Build with `npm run build` and serve the production client and coach locally with `npm run preview`. The build also emits the self-contained Sites Worker at `dist/server/index.js`. Set the same coach variables in the hosting environment to enable AI there. To tune a classroom experiment, start with the initial settings and slider ranges in [settings.ts](src/settings.ts).

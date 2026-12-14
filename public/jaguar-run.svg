@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Running jaguar</title>
+  <desc>A jaguar in mid-stride with a deep chest, powerful haunches, broad paws and broken rosettes.</desc>
+  <style>
+    @media (max-width: 52px) { .fine { display: none } }
+    @media (max-width: 23px) { .spots { display: none } }
+  </style>
+  <rect width="128" height="128" rx="31" fill="#c7f484"/>
+  <g transform="translate(0 1.28) scale(.98) rotate(-14 64 64)" fill="#12291f">
+    <!-- Trailing tail, with a thicker base and a tapered, rounded tip. -->
+    <path d="M41 46C30 49 23 44 21 36C19 29 23 23 28 19
+      C32 16 28 11 24 14C15 20 11 30 14 40C17 51 26 57 39 56Z"/>
+    <!-- Far hind limb folds forward at the knee, back at the hock. -->
+    <path d="M40 54Q56 54 57 65C57 70 51 73 46 76L36 82L31 92
+      C29 96 37 97 34 102Q32 105 27 103L21 100Q18 98 20 94L26 79
+      C27 76 32 77 39 74Q48 70 48 65Z"/>
+    <!-- Bent far forelimb, wrist flexing under the chest. -->
+    <path d="M71 60L85 60Q82 64 86 72L97 84Q100 87 97 90L90 99
+      C86 104 77 101 79 96Q80 93 85 92L88 87L75 78Q68 75 66 66Z"/>
+    <!-- Near hind paw, thigh, back, scapula, neck and profile of the skull. -->
+    <path d="M6 77Q12 77 17 71L20 66Q28 65 30 56
+      C32 43 42 40 54 40C68 40 72 35 83 36Q89 36 95 38
+      C92 31 99 29 104 36Q108 33 110 38Q115 40 116 46
+      L122 51Q123 52 121 54L120 58Q119 60 116 60
+      Q115 63 111 62L103 59Q97 59 94 63
+      Q100 66 108 70L117 71C124 72 126 81 120 82L115 81
+      Q113 78 109 78L94 76Q86 75 80 70
+      Q71 72 63 68C57 65 54 65 50 67Q45 71 38 73L25 74L14 82
+      C11 85 7 86 4 83Q1 79 6 77Z"/>
+
+    <!-- Negative space follows muscle boundaries and opens the stride. -->
+    <g fill="#c7f484">
+      <path d="M36 69C46 63 39 55 52 54C45 57 47 67 36 69Z"/>
+      <path d="M88 46C78 48 74 61 84 69C72 65 72 48 88 46Z"/>
+      <path d="M70 71Q77 71 81 68L84 71Q78 74 70 71Z"/>
+      <path d="M97 36Q97 32 100 34L103 38L99 40Z"/>
+      <path d="M107 44L114 45Q111 49 107 44Z"/>
+      <path d="M105 54Q112 54 116 57L120 56Q118 59 115 58Q108 58 105 54Z"/>
+    </g>
+
+    <!-- Rosettes with irregular rims and dark central spots. -->
+    <g fill="#c7f484">
+      <path d="M41 47C43 44 49 44 50 47Q52 50 48 52L45 51Q40 52 41 47Z"/>
+      <path d="M55 50C55 46 59 44 63 46L65 50Q64 55 60 54C56 55 53 52 55 50Z"/>
+      <path d="M65 58Q67 54 71 56L72 61Q70 66 66 63Q63 62 65 58Z"/>
+      <path d="M71 44C75 40 80 42 79 46L75 50Q69 50 71 44Z"/>
+    </g>
+    <g>
+      <circle cx="46" cy="48" r="1.6"/>
+      <circle cx="60" cy="50" r="1.8"/>
+      <circle cx="69" cy="60" r="1.55"/>
+      <circle cx="74.8" cy="45.8" r="1.5"/>
+    </g>
+    <g class="spots" fill="#c7f484">
+      <circle cx="37" cy="55" r="2.4"/>
+      <circle cx="30" cy="67" r="1.9"/>
+      <circle cx="57" cy="60" r="2.6"/>
+      <circle cx="89" cy="43" r="2.5"/>
+      <circle cx="86" cy="55" r="2.8"/>
+      <circle cx="96" cy="50" r="2.25"/>
+      <circle cx="89" cy="64" r="2"/>
+      <circle cx="103" cy="73" r="1.8"/>
+    </g>
+    <g class="fine" fill="#c7f484">
+      <path d="M15 34L19 33L19 35L15 37Z M17 44L21 42L22 44L18 46Z
+        M24 51L26 47L28 48L27 52Z"/>
+      <path d="M9 84Q6 81 4 82M12 83Q9 80 7 81M119 82Q121 78 118 77M116 81Q118 78 116 77
+        M88 100Q90 97 87 96M84 101Q86 98 84 97M31 104Q34 101 32 100" fill="none" stroke="#c7f484" stroke-width="0.9"/>
+      <path d="M103 45Q99 49 103 53Q97 52 103 45Z M116 50L121 50.5L118.5 52Z"/>
+      <g fill="#12291f">
+        <circle cx="111.3" cy="45.2" r="1"/>
+        <path d="M39 48L43.7 47L43.5 48.8Z M62 55L61 52L63 51.5Z M78 42L77 45L76 44Z"/>
+      </g>
+      <circle cx="111" cy="51.5" r=".65"/>
+      <circle cx="114" cy="52.8" r=".65"/>
+      <circle cx="110.5" cy="49.5" r=".55"/>
+      <circle cx="104" cy="43" r="1.15"/>
+      <circle cx="106" cy="48" r="1.5"/>
+      <circle cx="103" cy="55" r="1.3"/>
+      <circle cx="89" cy="51" r="1.55"/>
+      <circle cx="67" cy="46" r="1.35"/>
+      <circle cx="51" cy="45" r="1.1"/>
+      <circle cx="84" cy="42" r="1.2"/>
+      <circle cx="94" cy="44" r="1.4"/>
+      <circle cx="97" cy="55" r="1.35"/>
+      <circle cx="81" cy="60" r="1.6"/>
+      <circle cx="85" cy="61" r="1.2"/>
+      <circle cx="97" cy="71" r="1.5"/>
+      <circle cx="50" cy="70" r="1.5"/>
+      <circle cx="23" cy="70" r="1.2"/>
+      <circle cx="33" cy="81" r="1.5"/>
+      <circle cx="28" cy="89" r="1.7"/>
+      <circle cx="85" cy="76" r="1.65"/>
+      <circle cx="92" cy="83" r="1.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#151e19" />
+    <script>
+      // Restore the colors before the game and physics engine load.
+      try {
+        document.documentElement.dataset.palette =
+          localStorage.getItem('hypobio.palette') || 'forest'
+      } catch {
+        // The default palette also works when browser storage is blocked.
+      }
+    </script>
+    <meta
+      name="description"
+      content="Run six animal experiments across five continents. Change terrain, age and physical traits, then compare the results."
+    />
+    <title>HypoBio · Animal Hypotheticals</title>
+    <link rel="icon" href="/jaguar-run.svg" sizes="any" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topinner">
+        <a class="brand" href="./" aria-label="HypoBio home"
+          ><img src="/jaguar-run.svg" width="44" height="44" alt="" /><span
+            >Hypo<span class="brand-accent">Bio</span></span
+          ></a
+        >
+        <span class="tagline">Remix nature. Test the limits.</span>
+        <button class="guide-button" id="open-guide" aria-label="Field guide">
+          <i data-lucide="book-open"></i><span>Field guide</span>
+        </button>
+        <button class="guide-button progress-button" id="open-progress">
+          <i data-lucide="chart-no-axes-column"></i><span>Progress</span
+          ><b id="progress-count">0/6</b>
+        </button>
+        <button
+          class="quiet-button"
+          id="sound-toggle"
+          aria-label="Sound effects"
+          aria-pressed="true"
+          hidden
+        >
+          <i data-lucide="volume-2"></i><i data-lucide="volume-x"></i>
+        </button>
+        <div id="palette-picker">
+          <button
+            class="quiet-button"
+            id="palette-toggle"
+            title="Color palette"
+            aria-label="Color palette"
+            aria-expanded="false"
+            aria-controls="palette-menu"
+          >
+            <i data-lucide="palette"></i>
+          </button>
+          <div id="palette-menu" role="radiogroup" aria-labelledby="palette-title" hidden>
+            <strong id="palette-title">Color palette</strong>
+            <label>
+              <input type="radio" name="palette" value="forest" checked />
+              <span class="swatch" data-palette="forest"></span>
+              Green &amp; black <i data-lucide="check"></i>
+            </label>
+            <label>
+              <input type="radio" name="palette" value="blue" />
+              <span class="swatch" data-palette="blue"></span>
+              Blue &amp; yellow <i data-lucide="check"></i>
+            </label>
+            <label>
+              <input type="radio" name="palette" value="pink" />
+              <span class="swatch" data-palette="pink"></span>
+              Pink &amp; white <i data-lucide="check"></i>
+            </label>
+            <label>
+              <input type="radio" name="palette" value="teal" />
+              <span class="swatch" data-palette="teal"></span>
+              Teal &amp; orange <i data-lucide="check"></i>
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="lab">
+      <nav aria-label="Animal challenges" class="challenge-strip" id="challenges"></nav>
+      <div class="intro">
+        <div class="kicker">
+          <span></span><span id="challenge-label">CHALLENGE 01</span><b>/</b
+          ><span id="place">Boreal forest</span>
+        </div>
+        <h1 id="title">Animal Hypotheticals</h1>
+        <p id="question"></p>
+      </div>
+      <div class="lab-grid">
+        <div class="lab-left">
+          <section class="panel habitat" aria-labelledby="habitat-title">
+            <div class="panel-head">
+              <div class="heading">
+                <i data-lucide="trees"></i>
+                <h2 id="habitat-title">Forest arena</h2>
+              </div>
+              <span id="arena-status" class="status"><b></b>Ready</span>
+            </div>
+            <div class="scene" id="scene">
+              <canvas
+                id="arena"
+                role="img"
+                aria-label="Side view of the forest. Both animals start on the left. The target zone is on the next tree."
+              ></canvas>
+            </div>
+            <div class="arena-footer">
+              <div class="legends">
+                <span><b class="stroke sq"></b><span id="legend-first">Squirrel</span></span
+                ><span><b class="stroke bt"></b><span id="legend-second">Bat</span></span
+                ><span id="trace-key" hidden><b class="stroke old"></b>Previous</span>
+              </div>
+              <div id="prediction-win" hidden>
+                <strong><i data-lucide="circle-check"></i>Correct prediction!</strong>
+              </div>
+              <div class="arena-actions">
+                <button id="open-dissection" class="replay" aria-haspopup="dialog">
+                  <i data-lucide="bone"></i>Animal anatomy
+                </button>
+                <button id="replay" class="replay" disabled>
+                  <i data-lucide="rotate-ccw"></i>Slow replay
+                </button>
+              </div>
+            </div>
+            <div id="quick-results" hidden></div>
+            <div id="care-invite" hidden>
+              <i data-lucide="heart-pulse"></i>
+              <div>
+                <strong id="care-prompt"></strong>
+                <p>Explore a fictional case after the miss.</p>
+              </div>
+              <button id="open-care" class="primary">Animal Care</button>
+            </div>
+            <div id="force-key" class="force-key" hidden>
+              Force arrows <span class="gravity">↓ Gravity</span><span class="lift">↑ Lift</span
+              ><span class="drag">↤ Drag</span
+              ><small
+                >Direction follows the flight. Lengths are relative to each animal’s weight.</small
+              >
+            </div>
+          </section>
+          <section class="profiles" aria-labelledby="profiles-title">
+            <div class="section-head">
+              <h2 id="profiles-title">Animal profiles</h2>
+              <span class="hairline"></span
+              ><span class="micro muted" id="profile-run">TWO SPECIES</span>
+            </div>
+            <div id="cards" class="cards"></div>
+            <p class="profile-note">
+              Age and sex choose hypothetical individuals. Reference uses the starting mass for each
+              species. <button id="why-profiles" class="coach-link">How traits work</button>
+            </p>
+          </section>
+          <section class="panel insight" id="insight" hidden>
+            <div class="heading">
+              <i data-lucide="lightbulb"></i>
+              <h2>From the field</h2>
+            </div>
+            <p id="fact"></p>
+            <a id="fact-source" target="_blank" rel="noreferrer">Field source</a>
+            <p id="next-test"></p>
+            <p id="prediction-feedback"></p>
+          </section>
+        </div>
+        <aside class="lab-right">
+          <section class="panel control-panel">
+            <div class="panel-head">
+              <div class="heading">
+                <i data-lucide="sliders-horizontal"></i>
+                <h2>Experiment controls</h2>
+              </div>
+            </div>
+            <div class="controls-inner">
+              <fieldset class="prediction" id="prediction">
+                <legend>Who will reach the target?</legend>
+                <div class="choices" id="choices"></div>
+              </fieldset>
+              <div class="divider"></div>
+              <div id="target-control"></div>
+              <div class="terrain-block">
+                <label class="range-label" for="terrain">Terrain</label>
+                <select id="terrain" aria-describedby="terrain-effect"></select>
+              </div>
+              <p class="field-hint" id="terrain-effect"></p>
+              <details id="advanced">
+                <summary>
+                  <i data-lucide="settings-2"></i>Advanced controls<i
+                    data-lucide="chevron-down"
+                    class="chevron"
+                  ></i>
+                </summary>
+                <div class="advanced-inner">
+                  <p class="field-hint" id="extra-hint"></p>
+                  <div id="extra-sliders"></div>
+                  <div class="traits" id="traits"></div>
+                  <p class="field-hint" id="evidence-label"></p>
+                  <button id="reset" class="quiet-button">
+                    <i data-lucide="rotate-ccw"></i>Reset to real-animal baseline
+                  </button>
+                </div>
+              </details>
+              <label class="switch-row"
+                ><span><i data-lucide="move-up-right"></i>Force arrows</span
+                ><input type="checkbox" id="forces" /><span class="switch" aria-hidden="true"></span
+              ></label>
+              <button id="run" class="primary" disabled>
+                <i data-lucide="play" class="play"></i><span>Run experiment</span>
+              </button>
+              <p class="run-hint" id="run-help">Choose a prediction to launch.</p>
+            </div>
+          </section>
+          <section class="panel coach-card">
+            <div class="coach-icon"><i data-lucide="sparkles"></i></div>
+            <div>
+              <h2>Science coach</h2>
+              <button id="coach" class="coach-link">Why did this happen?</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <main class="wrap" id="animal-care" hidden></main>
+    <footer class="wrap page-foot">
+      <img src="/jaguar-run.svg" alt="" width="24" height="24" /><span>HypoBio</span
+      ><span class="foot-rule"></span><span>Animal challenges</span>
+    </footer>
+    <div id="announce" class="sr" role="status" aria-live="polite"></div>
+    <dialog id="dissection" aria-labelledby="dissection-title">
+      <div class="dialog-inner">
+        <div class="dialog-head">
+          <div class="heading">
+            <i data-lucide="bone"></i>
+            <h2 id="dissection-title">Animal anatomy</h2>
+          </div>
+          <button class="close" aria-label="Close animal anatomy">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div id="anatomy"></div>
+      </div>
+    </dialog>
+    <dialog id="guide-dialog" aria-labelledby="guide-title">
+      <div class="dialog-inner">
+        <div class="dialog-head">
+          <div class="heading">
+            <i data-lucide="book-open"></i>
+            <h2 id="guide-title">Field guide</h2>
+          </div>
+          <button class="close" aria-label="Close field guide"><i data-lucide="x"></i></button>
+        </div>
+        <div id="guide-content"></div>
+      </div>
+    </dialog>
+    <dialog id="coach-dialog" aria-labelledby="coach-title">
+      <div class="dialog-inner">
+        <div class="dialog-head">
+          <div class="heading">
+            <i data-lucide="sparkles"></i>
+            <h2 id="coach-title">Science coach</h2>
+          </div>
+          <button class="close" aria-label="Close science coach"><i data-lucide="x"></i></button>
+        </div>
+        <div id="coach-content" aria-live="polite"></div>
+      </div>
+    </dialog>
+    <dialog id="progress-dialog" aria-labelledby="progress-title">
+      <div class="dialog-inner">
+        <div class="dialog-head">
+          <div class="heading">
+            <i data-lucide="chart-no-axes-column"></i>
+            <h2 id="progress-title">My progress</h2>
+          </div>
+          <button class="close" aria-label="Close progress"><i data-lucide="x"></i></button>
+        </div>
+        <div id="progress-content"></div>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

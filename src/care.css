@@ -1,0 +1,455 @@
+#care-invite {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  color: var(--ink);
+  background: var(--tint);
+  border-top: 1px solid var(--tint-edge);
+}
+#care-invite .lucide,
+.care-heading .lucide {
+  color: var(--accent);
+  width: 30px;
+  height: 30px;
+}
+#care-invite strong {
+  font: 600 1.34rem/1.12 var(--title);
+}
+#care-invite p {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+#open-care.primary {
+  margin-left: auto;
+  width: auto;
+  padding: 10px 17px;
+  font-size: 0.91rem;
+  flex: none;
+}
+#animal-care {
+  max-width: 1160px;
+}
+.care-bar,
+.care-heading,
+.care-heading h1,
+.care-subhead,
+.care-tabs,
+.care-tabs button,
+.care-safety,
+.care-transport,
+.care-observe h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.care-bar,
+.care-heading,
+.care-subhead {
+  justify-content: space-between;
+}
+.care-bar {
+  margin: 23px 0 15px;
+}
+.care-bar button {
+  flex: none;
+  min-height: 36px;
+}
+#animal-care .micro {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+.care-heading {
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+.care-heading h1 {
+  margin: 0 0 6px;
+  font-size: clamp(2.2rem, 4.1vw, 3.45rem);
+  outline: none;
+}
+.care-heading .lucide {
+  width: 0.87em;
+  height: 0.87em;
+}
+.care-heading p,
+.care-question p,
+.care-caption {
+  color: var(--text);
+  font-size: 0.96rem;
+}
+.care-tabs {
+  background: var(--well);
+  border: 1px solid var(--line);
+  padding: 4px;
+  gap: 4px;
+  border-radius: 10px;
+}
+.care-tabs button,
+.care-options button,
+.care-signs button,
+.care-steps button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  background: none;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 9px 12px;
+  font-size: 0.93rem;
+}
+.care-tabs img {
+  height: 31px;
+  width: 46px;
+  object-fit: contain;
+}
+.care-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.care-subhead {
+  padding: 15px 21px;
+}
+.care-subhead .micro {
+  text-align: right;
+}
+#animal-care .care-subhead .micro {
+  color: var(--dim);
+  font-size: 0.67rem;
+}
+.care-stage {
+  position: relative;
+  isolation: isolate;
+  background: var(--stage);
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+}
+.care-stage::before,
+.care-stage::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  z-index: -1;
+}
+.care-stage::before {
+  background: var(--habitat) center 58% / cover;
+  filter: blur(3px);
+  transform: scale(1.04);
+  opacity: 0.52;
+}
+.care-stage::after {
+  background: radial-gradient(ellipse at 54% 43%, #ffffff08 10%, #07191855 64%, #071515a3);
+}
+#care-case[data-scene='exam'] .care-stage::before {
+  background:
+    linear-gradient(#96ddde26 1px, transparent 1px) center/26px 26px,
+    linear-gradient(90deg, #96ddde26 1px, transparent 1px) center/26px 26px,
+    radial-gradient(ellipse at center, #256062, #092e32);
+  filter: none;
+  opacity: 1;
+}
+.care-stage canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+}
+.care-observe,
+.care-player {
+  padding: 15px 18px 17px;
+}
+.care-observe h3 {
+  font-size: 1.33rem;
+  gap: 9px;
+  margin: 0 0 9px;
+}
+.care-observe h3 svg,
+.care-safety svg {
+  color: var(--accent);
+}
+.care-signs,
+.care-options,
+.care-steps {
+  display: grid;
+  gap: 8px;
+}
+.care-signs button {
+  font-weight: 500;
+  padding: 7px 9px;
+  font-size: 0.925rem;
+  min-height: 42px;
+}
+.care-signs {
+  gap: 3px;
+}
+.care-grid button b {
+  font: 500 0.91rem var(--mono);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--hover);
+  color: var(--dim);
+  flex: none;
+}
+.care-signs button b {
+  width: 24px;
+  height: 24px;
+  font-size: 0.83rem;
+}
+.care-question {
+  padding: 22px;
+}
+.care-record {
+  padding: 13px 16px;
+  border-radius: 9px;
+  background: var(--well);
+  margin-bottom: 19px;
+  border: 1px solid var(--line);
+}
+.care-question h2 {
+  font-size: 1.76rem;
+  margin: 2px 0 5px;
+  line-height: 1.1;
+}
+.care-record p {
+  margin-top: 2px;
+}
+.care-options,
+.care-steps {
+  margin: 17px 0;
+}
+.care-options button,
+.care-steps button {
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  min-height: 58px;
+  color: var(--ink);
+}
+.care-grid button:is([aria-pressed='true'], [aria-current='true'], .best),
+.care-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--tint-edge);
+}
+.care-grid button:is([aria-pressed='true'], [aria-current='true'], .best) b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.care-options button[aria-pressed='true']:not(.best) {
+  color: var(--miss);
+  border-color: var(--miss);
+  background: var(--well);
+}
+.care-options button[aria-pressed='true']:not(.best) b {
+  background: var(--miss);
+  color: var(--bg);
+}
+.care-tabs button:hover,
+.care-signs button:hover,
+.care-options button:hover,
+.care-steps button:hover {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+.care-feedback:empty {
+  display: none;
+}
+.care-feedback {
+  margin: 0 0 13px;
+}
+.care-feedback strong {
+  color: var(--accent);
+}
+.care-feedback p {
+  margin-top: 5px;
+  font-size: 0.92rem;
+}
+.care-question .care-other {
+  font-size: 0.88rem;
+  margin-top: 15px;
+}
+.care-quiz:not(:has(.care-feedback strong)) + .care-plan + .care-other {
+  margin-top: 0;
+}
+.care-steps button.past b {
+  color: var(--accent);
+}
+.care-plan p {
+  font-size: 0.85rem;
+  color: var(--dim);
+  margin: 0 0 15px;
+}
+.care-caption {
+  min-height: 6rem;
+  margin-top: 12px;
+}
+.care-caption strong {
+  display: block;
+  font: 600 1.45rem var(--title);
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.care-play {
+  min-width: 108px;
+  min-height: 40px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.care-transport progress {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  height: 12px;
+}
+.care-safety {
+  border-top: 1px solid var(--line);
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 18px 2px 0;
+  font-size: 0.89rem;
+  color: var(--dim);
+}
+.care-safety svg {
+  width: 22px;
+  height: 22px;
+}
+.care-safety strong {
+  color: var(--ink);
+}
+.care-safety a {
+  display: inline-block;
+  margin: 5px 14px 0 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 900px) {
+  .care-grid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr);
+  }
+  .care-question {
+    padding: 16px;
+  }
+  .care-subhead {
+    padding: 13px;
+  }
+}
+@media (max-width: 760px) {
+  #care-invite {
+    gap: 9px;
+    padding: 11px 12px;
+    flex-wrap: wrap;
+  }
+  #care-invite .lucide {
+    width: 22px;
+    height: 22px;
+  }
+  #care-invite p {
+    font-size: 0.81rem;
+  }
+  #care-invite strong {
+    font-size: 1.2rem;
+  }
+  #open-care.primary {
+    padding: 8px 13px;
+  }
+  .care-bar {
+    margin: 13px 0;
+  }
+  .care-bar button {
+    font-size: 0.8rem;
+  }
+  #animal-care .micro {
+    font-size: 0.67rem;
+  }
+  .care-heading {
+    margin-bottom: 12px;
+  }
+  .care-heading p,
+  .care-question p,
+  .care-caption {
+    font-size: 0.88rem;
+  }
+  .care-tabs {
+    width: 100%;
+  }
+  .care-tabs button {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.86rem;
+    gap: 4px;
+    padding: 6px 4px;
+  }
+  .care-tabs img {
+    width: 33px;
+    height: 26px;
+  }
+  .care-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .care-field {
+    scroll-margin-top: 10px;
+  }
+  .care-subhead h2 {
+    font-size: 1.26rem;
+  }
+  .care-stage canvas {
+    max-height: 263px;
+    object-fit: contain;
+  }
+  .care-observe,
+  .care-player {
+    padding: 11px 12px;
+  }
+  .care-signs button {
+    font-size: 0.85rem;
+    min-height: 41px;
+    padding: 6px;
+    gap: 8px;
+  }
+  .care-options button,
+  .care-steps button {
+    font-size: 0.89rem;
+    min-height: 48px;
+    padding: 9px;
+  }
+  .care-question h2 {
+    font-size: 1.48rem;
+  }
+  .care-record {
+    margin-bottom: 13px;
+    padding: 10px 12px;
+  }
+  .care-caption {
+    min-height: 7rem;
+  }
+  .care-safety {
+    margin-top: 16px;
+    gap: 7px;
+  }
+  .care-safety svg {
+    width: 18px;
+  }
+}
+@media (max-width: 490px) {
+  #open-care.primary {
+    width: 100%;
+    min-height: 39px;
+  }
+  #care-invite > div {
+    flex: 1;
+  }
+  .care-subhead .micro {
+    max-width: 88px;
+  }
+}
