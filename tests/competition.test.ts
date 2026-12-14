@@ -4,11 +4,12 @@ import { challenges, terrainFor } from '../src/challenges'
 import { competitors, drawCourse, events, raceOutcome } from '../src/competitionRules'
 import { initializePhysics, simulateRace } from '../src/model'
 import { initialSettings } from '../src/settings'
+import { raceSpecies } from '../src/raceSpecies'
 
 before(async () => { await initializePhysics() })
 
-test('all twelve animals are selectable and every event can draw all three difficulty levels', () => {
-  assert.equal(new Set(competitors.map(({ animal }) => animal.id)).size, 12)
+test('all eighteen animals are selectable and every event can draw all three difficulty levels', () => {
+  assert.equal(new Set(competitors.map(({ animal }) => animal.id)).size, 18)
   for (const event of events) {
     const draws = [0.1, 0.5, 0.9].map((n) => drawCourse(event, () => n))
     assert.deepEqual(draws.map((draw) => draw.difficulty), ['Easy', 'Moderate', 'Hard'])
@@ -50,4 +51,19 @@ test('finish times resolve a race and a mirrored matchup can tie', () => {
   assert.equal(raceOutcome(run), 'first')
   assert.equal(raceOutcome(simulateRace(settings, { first, second: first })), 'tie')
   assert.equal(raceOutcome(simulateRace({ ...settings, seconds: 1 }, { first, second: first })), 'no-finish')
+})
+
+test('each additional species can finish an attempt on every difficulty', () => {
+  for (const { animal, event, note } of raceSpecies) {
+    const opponent = competitors.find((item) => item.event === event && item.animal.id !== animal.id)!
+    for (const random of [0.1, 0.5, 0.9]) {
+      const { settings } = drawCourse(event, () => random)
+      const technique = event === 'flight' ? settings.speed : event === 'jump' ? settings.angle : 100
+      const run = simulateRace(settings, { first: { animal, technique }, second: { animal: opponent.animal, technique } })
+      const attempt = run.attempts.first
+      assert.ok(attempt.frames.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y)), animal.id)
+      assert.ok(attempt.time > 0, animal.id)
+    }
+    assert.match(note.source.url, /^https:\/\//)
+  }
 })

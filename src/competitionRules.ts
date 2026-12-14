@@ -1,5 +1,6 @@
-import { challengeIds, challenges, type Animal, type ChallengeId } from './challenges'
-import { type Attempt, type Recording } from './model'
+import { challengeIds, challenges, type RaceAnimal, type RaceEvent, type ChallengeId } from './challenges'
+import type { Attempt, Recording } from './model'
+import { raceSpecies, type FieldNote } from './raceSpecies'
 import { initialSettings, type Slot } from './settings'
 
 export const eventNames = {
@@ -9,13 +10,14 @@ export const eventNames = {
   flight: 'Forest flight',
 }
 
-export type EventKind = keyof typeof eventNames
+export type EventKind = RaceEvent
 export const events = Object.keys(eventNames) as EventKind[]
-export type Competitor = { animal: Animal; event: EventKind }
-export const competitors = challengeIds.flatMap((id) => {
+export type Competitor = { animal: RaceAnimal; event: EventKind; note?: FieldNote }
+const labAnimals = challengeIds.flatMap((id) => {
   const { mode: event, first, second } = challenges[id]
   return [first, second].map((animal) => ({ animal, event }))
 })
+export const competitors: Competitor[] = [...labAnimals, ...raceSpecies]
 
 const terrainOrder = {
   forest: [1, 0, 2], // Raised ridge, level forest, low hollow.

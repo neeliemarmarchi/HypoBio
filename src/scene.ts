@@ -1,7 +1,7 @@
 import { assetUrl } from './assets'
 import { frameAt, type Frame, type Recording } from './model'
 import { model } from './science'
-import { challenges, launchHeight, ledgeRise, profile, terrainFor, type Animal } from './challenges'
+import { challenges, launchHeight, ledgeRise, profile, terrainFor, type RaceAnimal } from './challenges'
 import { slots, type Settings, type Slot } from './settings'
 
 type State = {
@@ -10,7 +10,7 @@ type State = {
   previous: Recording | null
   time: number
   forces: boolean
-  animals?: Record<Slot, Animal>
+  animals?: Record<Slot, RaceAnimal>
 }
 type Point = { x: number; y: number }
 const colors = { first: '#ffbd77', second: '#d8b8fa' }
@@ -111,7 +111,7 @@ export class Arena {
   private sprite(kind: Slot, at: Point, width: number, time: number, flying: boolean, pitch = 0) {
     const state = this.state!
     const animal = state.animals?.[kind] ?? challenges[state.settings.challenge][kind]
-    const bat = animal.id === 'bat'
+    const flaps = animal.movement === 'Powered flyer'
     const img = this.getImage(animal.id), c = this.ctx
     if (!img.complete || !img.naturalWidth) return
     const h = (width * img.naturalHeight) / img.naturalWidth
@@ -125,8 +125,8 @@ export class Arena {
         wing = Math.min(1, Math.abs(u - 0.51) * 2.25)
       const beat = flying ? Math.sin(time * 2 * Math.PI * 4) : 0
       const spread = flying ? Math.min(time / model.spreadTime, 1) : 0
-      const stretch = bat ? 1 + wing * 0.35 * beat : 0.72 + 0.28 * spread
-      const shift = bat ? -h * 0.26 * beat * wing : 0
+      const stretch = flaps ? 1 + wing * 0.35 * beat : 0.72 + 0.28 * spread
+      const shift = flaps ? -h * 0.26 * beat * wing : 0
       c.drawImage(
         img,
         (i * img.naturalWidth) / slices,

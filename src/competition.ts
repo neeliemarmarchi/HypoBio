@@ -1,6 +1,6 @@
 import './competition.css'
 import { assetUrl } from './assets'
-import { ageProfiles, challenges, sexProfiles, terrainFor, type Animal } from './challenges'
+import { ageProfiles, challenges, sexProfiles, terrainFor, type RaceAnimal } from './challenges'
 import { burstConfetti } from './confetti'
 import {
   competitors, drawCourse, eventNames, events, raceMeasurement, raceOutcome,
@@ -16,7 +16,7 @@ const ageOptions = Object.entries(ageProfiles).map(([value, { label }]) =>
   `<option value="${value}" ${value === 'adult' ? 'selected' : ''}>${label}</option>`).join('')
 const sexOptions = Object.entries(sexProfiles).map(([value, label]) =>
   `<option value="${value}">${label}</option>`).join('')
-const choose = (animal: Animal) => `<option value="${animal.id}">${animal.name}</option>`
+const choose = (animal: RaceAnimal) => `<option value="${animal.id}">${animal.name}</option>`
 const playerHeader = (slot: Slot) =>
   `<legend><span class="race-player ${slot}">${playerNames[slot]}</span></legend>`
 
@@ -36,7 +36,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
 
     <section class="panel race-draft" id="race-draft" aria-labelledby="race-draft-title">
       <h2 id="race-draft-title">Pick your animals</h2>
-      <p>Player 1’s animal sets the event. Player 2 chooses an animal that can compete in the same event.</p>
+      <p>Choose from ${competitors.length} animals. Player 1’s choice sets the event, and Player 2 picks an animal that can compete in it.</p>
       <div class="race-draft-grid">
         ${slots.map((slot) => `<fieldset class="race-card">
           ${playerHeader(slot)}
@@ -44,7 +44,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
           <select id="race-pick-${slot}" aria-label="${playerNames[slot]} animal">
             <option value="">Choose an animal</option>
           </select>
-          <div class="race-portrait" id="race-preview-${slot}" hidden></div>
+          <div id="race-preview-${slot}" hidden></div>
         </fieldset>`).join('')}
       </div>
       <div class="race-buttons">
@@ -121,7 +121,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
   const arena = new Arena(get('race-canvas'))
   const scores = { first: 0, second: 0 }
   let event: EventKind
-  let animals: Record<Slot, Animal>
+  let animals: Record<Slot, RaceAnimal>
   let field: Settings
   let last: Recording | null = null
   let previous: Recording | null = null
@@ -136,9 +136,19 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     `<optgroup label="${eventNames[kind]}">${competitors.filter((item) => item.event === kind)
       .map(({ animal }) => choose(animal)).join('')}</optgroup>`).join(''))
 
-  function portrait(animal: Animal) {
+  function portrait(animal: RaceAnimal) {
     return `<img src="${assetUrl(animal.id + '.webp')}" alt=""><div>
-      <strong>${animal.name}</strong><small>${animal.movement}</small>
+      <strong>${animal.name}</strong><i>${animal.latin}</i><small>${animal.movement}</small>
+    </div>`
+  }
+
+  function fieldNote(note: Competitor['note']) {
+    if (!note) return ''
+    return `<div class="race-field-note">
+      <strong>${note.status}</strong>
+      <small>${note.habitat}</small>
+      <p>${note.fact}</p>
+      <a href="${note.source.url}" target="_blank" rel="noopener noreferrer">${note.source.name}</a>
     </div>`
   }
 
@@ -158,7 +168,9 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       const selection = selected(slot)
       const preview = get('race-preview-' + slot)
       preview.hidden = !selection
-      preview.innerHTML = selection ? portrait(selection.animal) : ''
+      preview.innerHTML = selection
+        ? `<div class="race-portrait">${portrait(selection.animal)}</div>${fieldNote(selection.note)}`
+        : ''
     }
   }
 
@@ -185,7 +197,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     get('race-' + slot + '-value').textContent = slider.value + (unit === 'm/s' ? ' ' : '') + unit
   }
 
-  function playerControls(slot: Slot) {
+  function playerControls(slot: Slot, note: Competitor['note']) {
     const { label, min, max, step, hint } = techniqueFor(event)
     const value = event === 'flight' ? field.speed : event === 'jump' ? field.angle : 100
     const id = 'race-' + slot
@@ -203,6 +215,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       <input class="slider" type="range" id="${id}-technique"
         min="${min}" max="${max}" step="${step}" value="${value}" aria-describedby="${id}-hint">
       <small id="${id}-hint">${hint}</small>
+      ${note ? `<details class="race-species-details"><summary>Species note</summary>${fieldNote(note)}</details>` : ''}
     </fieldset>`
   }
 
@@ -292,7 +305,8 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       : event === 'jump' ? `Shared gap · ${settings.distance} m`
         : `Shared finish · ${settings.distance} m in ${settings.seconds} s`
     get('race-arena-title').textContent = course.place
-    get('race-players').innerHTML = slots.map(playerControls).join('')
+    get('race-players').innerHTML =
+      playerControls('first', first.note) + playerControls('second', second.note)
     for (const slot of slots) {
       updateTechnique(slot)
       get('race-legend-' + slot).textContent = playerNames[slot] + ' · ' + animals[slot].short

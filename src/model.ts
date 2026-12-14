@@ -1,6 +1,6 @@
 import RAPIER from '@dimforge/rapier2d-compat'
 import { model } from './science'
-import { challenges, launchHeight, ledgeRise, profile, terrainFor, type Animal } from './challenges'
+import { challenges, launchHeight, ledgeRise, profile, terrainFor, type RaceAnimal } from './challenges'
 import type { Slot, Prediction, Settings } from './settings'
 
 export type Vector = { x: number; y: number }
@@ -31,8 +31,13 @@ export function initializePhysics() {
 }
 
 type Traits = ReturnType<typeof profile>
+const defaultPoweredFlight = {
+  cruiseMps: model.batCruise,
+  climbMps: model.batClimb,
+  maxAcceleration: model.batMaxAcceleration,
+}
 function flightForces(
-  glider: boolean,
+  species: RaceAnimal,
   body: RAPIER.RigidBody,
   s: Settings,
   t: number,
@@ -45,7 +50,7 @@ function flightForces(
     ay = velocity.y
   const airspeed = Math.hypot(ax, ay)
   const gravity = { x: 0, y: -mass * model.g }
-  if (glider) {
+  if (species.id === 'squirrel') {
     const spread = 0.55 + 0.45 * Math.min(t / model.spreadTime, 1)
     // One factor of airspeed comes from the vector components below.
     const pressure = 0.5 * model.airDensity * traits.areaM2 * spread * airspeed
@@ -62,22 +67,23 @@ function flightForces(
       thrust: zero(),
     }
   }
+  const { cruiseMps, climbMps, maxAcceleration } = species.poweredFlight ?? defaultPoweredFlight
   const pos = body.translation()
   const remaining = Math.max(0.15, s.gap - pos.x)
   const desiredVy = clamp(
     ((s.target - pos.y) * Math.max(1, velocity.x)) / remaining,
     -model.batDescent,
-    model.batClimb * effort,
+    climbMps * effort,
   )
   const drag = {
     x: (-mass * 0.018 * airspeed * ax) / scale,
     y: (-mass * 0.018 * airspeed * ay) / scale,
   }
-  const driveX = 2.6 * ((model.batCruise * effort) / Math.sqrt(scale) - ax) - drag.x / mass
+  const driveX = 2.6 * ((cruiseMps * effort) / Math.sqrt(scale) - ax) - drag.x / mass
   const driveY = Math.max(0, model.g + 4 * (desiredVy - velocity.y) - drag.y / mass)
   const limit = Math.min(
     1,
-    (model.batMaxAcceleration * effort * wingForceFactor) / (scale * Math.hypot(driveX, driveY)),
+    (maxAcceleration * effort * wingForceFactor) / (scale * Math.hypot(driveX, driveY)),
   )
   return {
     lift: { x: 0, y: mass * driveY * limit },
@@ -89,7 +95,7 @@ function flightForces(
 
 // A runner moves along the trail. A swimmer moves relative to the bank.
 // Normal support or buoyancy balances gravity perpendicular to the course.
-function courseForces(s: Settings, animal: Animal, vx: number, traits: Traits): Forces {
+function courseForces(s: Settings, animal: RaceAnimal, vx: number, traits: Traits): Forces {
   const { massKg: mass, effort, scale } = traits
   const pair = challenges[s.challenge],
     terrain = terrainFor(s)
@@ -109,7 +115,7 @@ function courseForces(s: Settings, animal: Animal, vx: number, traits: Traits): 
   }
 }
 
-function takeoff(s: Settings, animal: Animal, traits: Traits) {
+function takeoff(s: Settings, animal: RaceAnimal, traits: Traits) {
   const pair = challenges[s.challenge]
   if (pair.mode === 'flight') return { height: launchHeight(s), vx: s.speed, vy: 0 }
   if (pair.mode === 'jump') {
@@ -123,7 +129,7 @@ function takeoff(s: Settings, animal: Animal, traits: Traits) {
 }
 
 /** Independent worlds keep the two attempts from colliding with each other. */
-function attempt(k: Slot, s: Settings, traitFactor = 1, species = challenges[s.challenge][k]): Attempt {
+function attempt(k: Slot, s: Settings, traitFactor = 1, species: RaceAnimal = challenges[s.challenge][k]): Attempt {
   const { mode } = challenges[s.challenge],
     traits = profile(s, k, species)
   const glider = species.id === 'squirrel'
@@ -172,7 +178,7 @@ function attempt(k: Slot, s: Settings, traitFactor = 1, species = challenges[s.c
       const { x, y } = body.translation(),
         { x: vx, y: vy } = body.linvel()
       const forces = flight
-        ? flightForces(glider, body, s, t, traits, glider ? 1 : traitFactor)
+        ? flightForces(species, body, s, t, traits, glider ? 1 : traitFactor)
         : jump
           ? { lift: zero(), drag: zero(), thrust: zero(), gravity }
           : courseForces(s, species, vx, traits)
@@ -241,7 +247,7 @@ export function simulate(settings: Settings, prediction: Prediction, number = 1)
 }
 // The roster and individual controls belong to this matchup. The arena and goal
 // stay shared. Each player may set launch technique or effective push.
-export type RaceEntry = { animal: Animal; technique: number }
+export type RaceEntry = { animal: RaceAnimal; technique: number }
 export function simulateRace(settings: Settings, roster: Record<Slot, RaceEntry>): Recording {
   const mode = challenges[settings.challenge].mode
   function raceAttempt(slot: Slot) {

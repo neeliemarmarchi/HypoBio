@@ -2,7 +2,7 @@
 
 **Remix nature. Test the limits.**
 
-Predict how 12 animals will move across six landscapes. Change one condition, run the experiment, and use the results to explain what happened.
+Predict how animals will move across six landscapes. Choose from 18 species in two-player races. Change one condition, run the experiment, and use the results to explain what happened.
 
 [<img src="screenshots/00-ravine-leap-settings.png" alt="Ravine leap showing the snow leopard and bharal jump paths beside the controls. The ravine is 8.5 m wide, Higher ledge is selected, and the takeoff angle is 38 degrees." width="820">](screenshots/00-ravine-leap-settings.png)
 
@@ -19,11 +19,22 @@ Predict how 12 animals will move across six landscapes. Change one condition, ru
 
 ## Two-player race
 
-Open **Two-player race** to share one screen. Player 1 chooses from all 12 animals. Player 2 can pick any animal that competes in the same event, including the same species. Choose a cheetah and an emu to mix animals from two of the land challenges.
+Open **Two-player race** to share one screen. Player 1 chooses from all 18 animals. Player 2 can pick any animal that competes in the same event, including the same species. Choose a cheetah and an emu to mix animals from two of the land challenges.
 
 Select **Draw a terrain** to give both players the same course and conditions. Easy, Moderate, and Hard are equally likely. Each player picks an age, a body profile, and either launch speed, takeoff angle, or effort, depending on the event. The settings are hypothetical.
 
 An animal that reaches the goal beats one that misses. If both reach, the faster finish wins. Equal finish times tie, and two misses award no win. Compare the previous paths after changing one setting, or select **Slow replay** to look again. Wins are tracked for the current session. The solo lab keeps its own saved progress.
+
+### Meet six more race animals
+
+| Event | Species and conservation sources |
+| --- | --- |
+| Land race | [Hirola](https://www.hirolaconservation.org/hirola-facts/) and [Grévy’s zebra](https://nationalzoo.si.edu/animals/grevys-zebra) |
+| Ravine leap | [Walia ibex](https://doi.org/10.2305/IUCN.UK.2026-1.RLTS.T3797A287341240.en) |
+| River crossing | [Giant otter](https://www.otterspecialistgroup.org/otter-species/giant-otter-pteronura-brasiliensis/) and [Galápagos penguin](https://galapagosconservation.org.uk/species/galapagos-penguin/) |
+| Forest flight | [Rodrigues flying fox](https://animals.sandiegozoo.org/animals/rodrigues-flying-fox) |
+
+Pick a species to see its native habitat, conservation status and a source. These animals share the game’s courses for comparison. [The race data](src/raceSpecies.ts) keeps hypothetical mass and movement settings separate from the animal facts.
 
 ## GitHub Pages
 

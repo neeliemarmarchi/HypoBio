@@ -5,8 +5,8 @@ import type { Settings, Slot } from './settings'
 export type Fact = { text: string; source: string; url: string }
 export const challengeIds = ['forest', 'savanna', 'alpine', 'meadow', 'outback', 'river'] as const
 export type ChallengeId = (typeof challengeIds)[number]
-export type Animal = {
-  id: 'squirrel' | 'bat' | keyof typeof fieldFacts
+export type RaceAnimal = {
+  id: string
   name: string
   short: string
   latin: string
@@ -17,13 +17,17 @@ export type Animal = {
   maleKg: number
   pace: number
   acceleration: number
+  poweredFlight?: { cruiseMps: number; climbMps: number; maxAcceleration: number }
 }
+export type Animal = RaceAnimal & { id: 'squirrel' | 'bat' | keyof typeof fieldFacts }
+export type RaceEvent = 'flight' | 'sprint' | 'jump' | 'swim'
+
 type Terrain = { name: string; effect: string; value: number }
 type Challenge = {
   title: string
   region: string
   place: string
-  mode: 'flight' | 'sprint' | 'jump' | 'swim'
+  mode: RaceEvent
   question: string
   first: Animal
   second: Animal
@@ -289,7 +293,7 @@ export const ageProfiles = {
   older: { label: 'Older adult', length: 1, effort: 0.84 },
 }
 export const sexProfiles = { reference: 'Reference', female: 'Female', male: 'Male' }
-export function profile(s: Settings, k: Slot, animal = challenges[s.challenge][k]) {
+export function profile(s: Settings, k: Slot, animal: RaceAnimal = challenges[s.challenge][k]) {
   const age = ageProfiles[s[`${k}Age`]],
     sex = s[`${k}Sex`]
   const selectedMass = animal[`${sex}Kg`]

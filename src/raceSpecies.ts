@@ -1,0 +1,95 @@
+import type { RaceAnimal, RaceEvent } from './challenges'
+
+type ConservationStatus = 'Endangered' | 'Critically endangered'
+export type FieldNote = {
+  status: ConservationStatus
+  habitat: string
+  fact: string
+  source: { name: string; url: string }
+}
+
+export type RaceSpecies = { event: RaceEvent; animal: RaceAnimal; note: FieldNote }
+
+// Mass presets (kg), pace (m/s), acceleration (m/s²), and powered flight limits
+// are hypothetical game inputs. The linked sources support the field notes.
+export const raceSpecies: RaceSpecies[] = [
+  {
+    event: 'sprint',
+    animal: {
+      id: 'hirola', name: 'Hirola', short: 'Hirola', latin: 'Beatragus hunteri',
+      movement: 'Runner', referenceKg: 85, femaleKg: 78, maleKg: 92, pace: 16.5, acceleration: 7.1,
+    },
+    note: {
+      status: 'Critically endangered',
+      habitat: 'Eastern Kenya and southwestern Somalia',
+      fact: 'This antelope favors open grassland with short grasses and scattered shrubs.',
+      source: { name: 'Hirola Conservation Programme', url: 'https://www.hirolaconservation.org/hirola-facts/' },
+    },
+  },
+  {
+    event: 'sprint',
+    animal: {
+      id: 'grevys-zebra', name: 'Grévy’s zebra', short: 'Zebra', latin: 'Equus grevyi',
+      movement: 'Runner', referenceKg: 390, femaleKg: 365, maleKg: 415, pace: 15.5, acceleration: 6.6,
+    },
+    note: {
+      status: 'Endangered',
+      habitat: 'Dry grasslands of Kenya and Ethiopia',
+      fact: 'Long legs and hooves help this zebra run across open grassland.',
+      source: { name: 'Smithsonian’s National Zoo', url: 'https://nationalzoo.si.edu/animals/grevys-zebra' },
+    },
+  },
+  {
+    event: 'jump',
+    animal: {
+      id: 'walia-ibex', name: 'Walia ibex', short: 'Ibex', latin: 'Capra walie',
+      movement: 'Leaper', referenceKg: 99, femaleKg: 79, maleKg: 120, pace: 9.4, acceleration: 0,
+    },
+    note: {
+      status: 'Critically endangered',
+      habitat: 'Simien Mountains, Ethiopia',
+      fact: 'This wild goat lives on steep cliffs and rocky mountain slopes.',
+      source: { name: 'IUCN Red List, 2026 assessment', url: 'https://doi.org/10.2305/IUCN.UK.2026-1.RLTS.T3797A287341240.en' },
+    },
+  },
+  {
+    event: 'swim',
+    animal: {
+      id: 'giant-otter', name: 'Giant otter', short: 'Otter', latin: 'Pteronura brasiliensis',
+      movement: 'Swimmer', referenceKg: 29, femaleKg: 26, maleKg: 32, pace: 2.35, acceleration: 2.5,
+    },
+    note: {
+      status: 'Endangered',
+      habitat: 'South American freshwater habitats',
+      fact: 'Its broad, flattened tail has a winglike shape that gives the species its scientific name.',
+      source: { name: 'IUCN Otter Specialist Group', url: 'https://www.otterspecialistgroup.org/otter-species/giant-otter-pteronura-brasiliensis/' },
+    },
+  },
+  {
+    event: 'swim',
+    animal: {
+      id: 'galapagos-penguin', name: 'Galápagos penguin', short: 'Penguin', latin: 'Spheniscus mendiculus',
+      movement: 'Swimmer', referenceKg: 2.2, femaleKg: 1.9, maleKg: 2.4, pace: 2.55, acceleration: 2.15,
+    },
+    note: {
+      status: 'Endangered',
+      habitat: 'Galápagos Islands, Ecuador',
+      fact: 'This tropical penguin hunts schooling fish in cool, nutrient-rich coastal waters.',
+      source: { name: 'Galápagos Conservation Trust', url: 'https://galapagosconservation.org.uk/species/galapagos-penguin/' },
+    },
+  },
+  {
+    event: 'flight',
+    animal: {
+      id: 'rodrigues-flying-fox', name: 'Rodrigues flying fox', short: 'Flying fox', latin: 'Pteropus rodricensis',
+      movement: 'Powered flyer', referenceKg: 0.35, femaleKg: 0.31, maleKg: 0.39, pace: 0, acceleration: 0,
+      poweredFlight: { cruiseMps: 5.0, climbMps: 2.0, maxAcceleration: 15 },
+    },
+    note: {
+      status: 'Endangered',
+      habitat: 'Rodrigues Island, Indian Ocean',
+      fact: 'This fruit bat eats fruit and helps spread seeds in its island forest.',
+      source: { name: 'San Diego Zoo Wildlife Alliance', url: 'https://animals.sandiegozoo.org/animals/rodrigues-flying-fox' },
+    },
+  },
+]
