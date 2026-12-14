@@ -1,11 +1,21 @@
-# HypoBio
+<h1><img src="branding/hypobio-logo.png" alt="HypoBio" width="420"></h1>
 
-**Remix nature. Test the limits.** Students predict how 12 animals will move across six landscapes. The first challenge, *Animal Hypotheticals*, compares a northern flying squirrel and a big brown bat.
+**Remix nature. Test the limits.**
 
+Predict how 12 animals will move across six landscapes. Change one condition, run the experiment, and use the results to explain what happened.
+
+[<img src="screenshots/02-compare-flight-paths.png" alt="A northern flying squirrel and a big brown bat fly between two trees in the forest arena. The slow replay shows both flight paths and force arrows." width="820">](screenshots/02-compare-flight-paths.png)
+
+*In Animal Hypotheticals, raise the target by 25 cm and watch which animal changes its path.*
 
 ## Learning in action
 
-[View the six gameplay screenshots](screenshots/README.md). They show a prediction, a slow replay, a coach explanation and a test of squirrel membrane area.
+| Predict and test | Connect anatomy to performance |
+| --- | --- |
+| <img src="screenshots/01-choose-a-prediction.png" alt="The player predicts Bat only and sets the target height to 4.50 metres." width="230"> | <img src="screenshots/04-inspect-anatomy.png" alt="The Bones view labels the squirrel's gliding membrane and the bat's wing fingers." width="420"> |
+| Pick an outcome and change one setting. | Explore how body structures help animals glide or fly. |
+
+[See all six gameplay screenshots](screenshots/README.md) · [Get the running jaguar icon](public/jaguar-run.svg) · [Get the HypoBio logo](branding/hypobio-logo.png)
 
 ## GitHub Pages
 
