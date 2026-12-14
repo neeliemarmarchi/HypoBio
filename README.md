@@ -4,9 +4,9 @@
 
 Predict how 12 animals will move across six landscapes. Change one condition, run the experiment, and use the results to explain what happened.
 
-[<img src="screenshots/02-compare-flight-paths.png" alt="A northern flying squirrel and a big brown bat fly between two trees in the forest arena. The slow replay shows both flight paths and force arrows." width="820">](screenshots/02-compare-flight-paths.png)
+<img src="public/forest.webp" alt="Two tall trees frame a gap over a moonlit boreal forest in HypoBio's opening scene." width="820">
 
-*In Animal Hypotheticals, raise the target by 25 cm and watch which animal changes its path.*
+*In Animal Hypotheticals, raise the target by 25 cm and watch which animal changes its path.* [See the slow replay](screenshots/02-compare-flight-paths.png).
 
 ## Learning in action
 
