@@ -4,9 +4,9 @@
 
 Predict how 12 animals will move across six landscapes. Change one condition, run the experiment, and use the results to explain what happened.
 
-<img src="public/forest.webp" alt="Two tall trees frame a gap over a moonlit boreal forest in HypoBio's opening scene." width="820">
+[<img src="screenshots/00-ravine-leap-settings.png" alt="Ravine leap showing the snow leopard and bharal jump paths beside the controls. The ravine is 8.5 m wide, Higher ledge is selected, and the takeoff angle is 38 degrees." width="820">](screenshots/00-ravine-leap-settings.png)
 
-*In Animal Hypotheticals, raise the target by 25 cm and watch which animal changes its path.* [See the slow replay](screenshots/02-compare-flight-paths.png).
+*Ravine leap with an 8.5 m gap, the Higher ledge terrain, and a 38° takeoff angle. Both animals miss in this simulation.*
 
 ## Learning in action
 
@@ -15,7 +15,7 @@ Predict how 12 animals will move across six landscapes. Change one condition, ru
 | <img src="screenshots/01-choose-a-prediction.png" alt="The player predicts Bat only and sets the target height to 4.50 metres." width="230"> | <img src="screenshots/04-inspect-anatomy.png" alt="The Bones view labels the squirrel's gliding membrane and the bat's wing fingers." width="420"> |
 | Pick an outcome and change one setting. | Explore how body structures help animals glide or fly. |
 
-[See all six gameplay screenshots](screenshots/README.md) · [Get the running jaguar icon](public/jaguar-run.svg) · [Get the HypoBio logo](branding/hypobio-logo.png)
+[See all six forest experiment screenshots](screenshots/README.md) · [Get the running jaguar icon](public/jaguar-run.svg) · [Get the HypoBio logo](branding/hypobio-logo.png)
 
 ## GitHub Pages
 
