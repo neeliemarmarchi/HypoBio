@@ -1,4 +1,5 @@
 import { assetUrl } from './assets'
+import { roundedBox } from './canvas'
 import { drawAnatomy } from './anatomyArt'
 import { poses, type Point } from './landmarks'
 import type { CareCase, Focus } from './careCases'
@@ -27,7 +28,7 @@ function circle(c: Pen, x: number, y: number, r: number, color: string, width = 
 function box(c: Pen, x: number, y: number, w: number, h: number, r: number, color: string) {
   c.fillStyle = color
   c.beginPath()
-  c.roundRect(x, y, w, h, r)
+  roundedBox(c, x, y, w, h, r)
   c.fill()
 }
 function line(c: Pen, color: string, width: number, ...path: Point[]) {

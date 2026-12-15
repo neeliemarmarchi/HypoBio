@@ -2,6 +2,8 @@
 
 **Remix nature. Test the limits.**
 
+[Play HypoBio in your browser](https://neeliemarmarchi.github.io/HypoBio/)
+
 Predict how animals will move across six landscapes. Race with 18 animals and unlock five more in two-player championships. Change one condition, run the experiment, and use the results to explain what happened.
 
 [<img src="screenshots/00-ravine-leap-settings.png" alt="Ravine leap showing the snow leopard and bharal jump paths beside the controls. The ravine is 8.5 m wide, Higher ledge is selected, and the takeoff angle is 38 degrees." width="820">](screenshots/00-ravine-leap-settings.png)
@@ -56,6 +58,8 @@ Pick a species to see its native habitat, conservation status and a source. Thes
 ## GitHub Pages
 
 The deployment workflow builds the game for this repository’s GitHub Pages URL. It uses the in-browser rule-based coach, so it needs no API key. For initial setup, a repository administrator can choose **Settings → Pages → Source → GitHub Actions**, then run **Deploy HypoBio** from the **Actions** tab. After that, pushes to `main` publish new builds automatically.
+
+If Pages is set to **Deploy from a branch**, GitHub can briefly serve the source files during an update. The game waits for the playable build and opens it automatically. **Reload game** requests a fresh copy while keeping your saved progress.
 
 ## Run it
 

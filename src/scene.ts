@@ -1,4 +1,5 @@
 import { assetUrl } from './assets'
+import { roundedBox } from './canvas'
 import { frameAt, type Frame, type Recording } from './model'
 import { model } from './science'
 import { challenges, launchHeight, ledgeRise, profile, terrainFor, type RaceAnimal } from './challenges'
@@ -78,7 +79,7 @@ export class Arena {
     )
     ctx.fillStyle = '#14271fe8'
     ctx.beginPath()
-    ctx.roundRect(left, y - 10, w, 21, 4)
+    roundedBox(ctx, left, y - 10, w, 21, 4)
     ctx.fill()
     ctx.strokeStyle = '#80988080'
     ctx.lineWidth = 0.8
@@ -462,7 +463,7 @@ export class Arena {
     c.strokeStyle = '#e1ff9a'
     c.lineWidth = 1.7
     c.beginPath()
-    c.roundRect(target.x - 5, target.y - zoneHeight, 11, zoneHeight * 2, 3)
+    roundedBox(c, target.x - 5, target.y - zoneHeight, 11, zoneHeight * 2, 3)
     c.fill()
     c.stroke()
     c.beginPath()

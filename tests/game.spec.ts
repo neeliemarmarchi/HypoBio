@@ -3,6 +3,33 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { initialSettings } from '../src/settings'
 
+test('Run guides the player to a prediction and keeps it during setup', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 })
+  await page.goto('/')
+  await page.locator('#run').click()
+  await expect(page.getByRole('radio', { name: 'Squirrel only' })).toBeFocused()
+  const bat = page.getByRole('radio', { name: 'Bat only' })
+  await bat.check()
+  await page.locator('#target').fill('4.5')
+  await page.locator('#terrain').selectOption('1')
+  await expect(bat).toBeChecked()
+  await page.locator('#run').press('Enter')
+  await expect(page.locator('#arena-status')).toContainText('Run 1 complete')
+  await page.locator('#target').fill('5')
+  await expect(bat).not.toBeChecked()
+})
+
+test('a missing game script shows a reload option instead of inactive controls', async ({ page }) => {
+  await page.route('**/src/main.ts*', route => route.abort(), { times: 1 })
+  await page.goto('/#alpine')
+  await expect(page.locator('#lab')).toBeHidden()
+  await expect(page.locator('#retry')).toBeVisible({ timeout: 12000 })
+  await page.locator('#retry').click()
+  await expect(page).toHaveURL(/\?play=\d+#alpine$/)
+  await expect(page.locator('#title')).toHaveText('Ravine leap')
+  await expect(page.locator('#startup')).toBeHidden()
+})
+
 test('the running jaguar stays visible at desktop and phone sizes and matches the tab icon', async ({
   page,
 }) => {

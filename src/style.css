@@ -1075,7 +1075,7 @@ dialog::backdrop {
     height: 35px;
   }
 }
-@media (max-width: 410px) {
+@media (max-width: 440px) {
   #open-guide {
     width: 35px;
     height: 35px;
@@ -1414,7 +1414,8 @@ progress {
     top: 4px;
   }
 }
-@media (max-width: 490px) {
+/* Keep sound and palette together even while the condensed brand font loads. */
+@media (max-width: 510px) {
   .guide-button {
     gap: 4px;
     font-size: 0.78rem;
@@ -1423,6 +1424,8 @@ progress {
   .guide-button .lucide {
     display: none;
   }
+}
+@media (max-width: 490px) {
   .challenge {
     padding: 7px;
     min-height: 64px;
@@ -1468,7 +1471,7 @@ progress {
     font-size: 0.64rem;
   }
 }
-@media (max-width: 350px) {
+@media (max-width: 390px) {
   .progress-button .lucide {
     display: block;
   }
@@ -1478,6 +1481,12 @@ progress {
     width: 1px;
     height: 1px;
     overflow: hidden;
+  }
+}
+@media (max-width: 340px) {
+  .topinner .brand {
+    font-size: 1.2rem;
+    gap: 4px;
   }
 }
 #quick-results {

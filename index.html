@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-starting>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,8 +19,21 @@
     />
     <title>HypoBio · Animal Hypotheticals</title>
     <link rel="icon" href="/jaguar-run.svg" sizes="any" type="image/svg+xml" />
+    <style>
+      html[data-starting] { background: #151e19; color: #f1f7ed }
+      html[data-starting] body > :not(#startup), html:not([data-starting]) #startup { display: none !important }
+      #startup { margin: 25vh auto; max-width: 28rem; padding: 1rem; font: 1rem/1.5 system-ui; text-align: center }
+      #startup strong { font-size: 2rem; color: #baf4cf }
+      #startup button { background: #baf4cf; color: #151e19; border: 0; border-radius: 8px; padding: .7rem 1rem; cursor: pointer }
+    </style>
   </head>
   <body>
+    <section id="startup" role="status">
+      <strong>HypoBio</strong>
+      <p id="startup-message">Loading the game…</p>
+      <button id="retry" hidden>Reload game</button>
+      <noscript>Enable JavaScript in your browser to play HypoBio.</noscript>
+    </section>
     <header class="topbar">
       <div class="wrap topinner">
         <a class="brand" href="./" aria-label="HypoBio home"
@@ -211,7 +224,7 @@
                 ><span><i data-lucide="move-up-right"></i>Force arrows</span
                 ><input type="checkbox" id="forces" /><span class="switch" aria-hidden="true"></span
               ></label>
-              <button id="run" class="primary" disabled>
+              <button id="run" class="primary" aria-describedby="run-help" disabled>
                 <i data-lucide="play" class="play"></i><span>Run experiment</span>
               </button>
               <p class="run-hint" id="run-help">Choose a prediction to launch.</p>
@@ -285,5 +298,42 @@
       </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
+    <script>
+      // This also runs if the browser has an old page with a missing game bundle.
+      const retry = document.getElementById('retry')
+      const message = document.getElementById('startup-message')
+      function freshLink() {
+        const url = new URL(location.href)
+        url.searchParams.set('play', Date.now())
+        return url
+      }
+      retry.onclick = () => location.replace(freshLink())
+      if (location.hostname.endsWith('.github.io') && document.querySelector('script[type="module"][src$=".ts"]')) {
+        // Branch publishing can briefly expose the source before the Vite build arrives.
+        message.textContent = 'Updating the game. It will open automatically when ready.'
+        retry.hidden = false
+        let checks = 0
+        async function checkBuild() {
+          const url = freshLink()
+          try {
+            const page = await fetch(url, { cache: 'no-store' })
+            if (page.ok && /src="[^"]*\/assets\/[^"]+\.js"/.test(await page.text())) {
+              location.replace(url)
+              return
+            }
+          } catch { /* Try again after a temporary connection problem. */ }
+          if (++checks < 18) setTimeout(checkBuild, 8000)
+          else message.textContent = 'The update is taking longer than usual. Try again in a minute.'
+        }
+        checkBuild()
+      } else {
+        setTimeout(() => {
+          if (document.documentElement.hasAttribute('data-starting') && retry.hidden) {
+            message.textContent = 'Still loading? Check your connection and try again.'
+            retry.hidden = false
+          }
+        }, 8000)
+      }
+    </script>
   </body>
 </html>

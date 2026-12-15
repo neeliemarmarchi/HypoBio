@@ -2,6 +2,31 @@ import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
+test('older canvas support, Progress navigation and race controls work together', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(() => { Reflect.deleteProperty(CanvasRenderingContext2D.prototype, 'roundRect') })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByRole('radio', { name: 'Both animals' }).check()
+  await page.locator('#run').click()
+  await expect(page.locator('#arena-status')).toContainText('Run 1 complete')
+  await page.locator('#open-competition').click()
+  await page.locator('#open-progress').click()
+  await page.locator('[data-open=alpine]').click()
+  await expect(page.locator('#title')).toHaveText('Ravine leap')
+  await expect(page.locator('#lab')).toBeVisible()
+  await page.locator('#open-competition').click()
+  await expect(page.locator('#race-pick-second')).toBeDisabled()
+  await page.locator('#race-pick-first').selectOption('leopard')
+  await page.locator('#race-pick-second').selectOption('bharal')
+  await page.locator('#race-draw').click()
+  await page.locator('#race-start').click()
+  await expect(page.locator('#race-state')).toHaveText('Race complete')
+  await expect(page.locator('#race-result-cards')).toContainText('Snow leopard')
+  expect(errors).toEqual([])
+})
+
 test('two players draft runners, share a terrain, tune separately and replay without adding a win', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.1 })
   const errors: string[] = []

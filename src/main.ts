@@ -95,7 +95,6 @@ let prediction: Prediction | null = null
 let current: Run | null = null
 let previous: Run | null = null
 let phase: 'ready' | 'running' | 'complete' | 'replay' = 'ready'
-let physicsReady = false
 let time = 0
 let coachRequest = 0
 let forceArrows = false
@@ -265,16 +264,17 @@ function refresh() {
     (prediction !== null && prediction !== current.prediction) ||
     observedWinner(summarize(current)) !== current.prediction
   if (predictionWin.hidden) predictionWin.querySelector('.confetti')?.remove()
-  playButton.disabled = locked || !prediction || !physicsReady
+  playButton.disabled = locked
   playButton.querySelector('span')!.textContent =
     phase === 'running' ? 'Running…' : 'Run experiment'
   competitionButton.disabled = locked
   replayButton.disabled = !current || locked
   element<HTMLFieldSetElement>('prediction').disabled = locked
-  document
+  element<HTMLButtonElement>('open-progress').disabled = locked
+  lab
     .querySelectorAll<
       HTMLInputElement | HTMLSelectElement | HTMLButtonElement
-    >('.slider,select,.challenge,#reset,#coach,#open-progress,#open-dissection')
+    >('.slider,select,.challenge,#reset,#coach,#open-dissection')
     .forEach((el) => (el.disabled = locked))
   element('arena-status').innerHTML =
     '<b></b>' +
@@ -288,13 +288,11 @@ function refresh() {
     ? phase === 'replay'
       ? 'Playing the recorded run at ¼ speed.'
       : 'Recording both paths.'
-    : !physicsReady
-      ? 'Preparing the physics engine…'
-      : !prediction
-        ? 'Choose a prediction to launch.'
-        : current && phase === 'complete'
-          ? 'Change a condition to try again.'
-          : 'Your prediction is set.'
+    : !prediction
+      ? 'Choose a prediction to launch.'
+      : current && phase === 'complete'
+        ? 'Change a condition to try again.'
+        : 'Your prediction is set.'
   if (current && !locked)
     element('profile-run').textContent =
       (phase === 'ready' ? 'LAST RUN ' : 'RUN ') + String(current.number).padStart(2, '0')
@@ -354,7 +352,7 @@ function play(run: Run, replay = false) {
   time = 0
   refresh()
   if (matchMedia('(max-width:760px)').matches || element('scene').getBoundingClientRect().top < 0)
-    element('scene').scrollIntoView({ block: 'center', behavior: 'instant' })
+    element('scene').scrollIntoView({ block: 'center' })
   const start = performance.now()
   function tick(now: number) {
     time = Math.min(run.duration, ((now - start) / 1000) * (replay ? 0.25 : 1))
@@ -382,7 +380,13 @@ function play(run: Run, replay = false) {
   requestAnimationFrame(tick)
 }
 playButton.addEventListener('click', () => {
-  if (!prediction || busy() || !physicsReady) return
+  if (busy()) return
+  if (!prediction) {
+    element('prediction').scrollIntoView({ block: 'center' })
+    element('choices').querySelector('input')!.focus({ preventScroll: true })
+    announce('Choose a prediction, then run the experiment.')
+    return
+  }
   const id = settings.challenge,
     pair = challenges[id]
   const run = simulate(settings, prediction, journal[id].runs + 1)
@@ -447,19 +451,20 @@ element('choices').addEventListener('change', (e) => {
   prediction = (e.target as HTMLInputElement).value as Prediction
   refresh()
 })
-function editSettings() {
+function editSettings(reset = false) {
+  // Keep a fresh prediction if the player chooses it before adjusting a slider.
+  if (reset || (phase === 'complete' && prediction === current?.prediction)) {
+    prediction = null
+    element('choices').querySelectorAll('input').forEach((r) => (r.checked = false))
+  }
   phase = 'ready'
   time = 0
-  prediction = null
-  document
-    .querySelectorAll<HTMLInputElement>('input[name=prediction]')
-    .forEach((r) => (r.checked = false))
   renderControls()
   refresh()
 }
 element('reset').addEventListener('click', () => {
   settings = initialSettings(settings.challenge)
-  editSettings()
+  editSettings(true)
   announce('Starting conditions restored. Choose a prediction.')
 })
 element<HTMLInputElement>('forces').addEventListener('change', (e) => {
@@ -534,12 +539,13 @@ element('challenges').addEventListener('click', (e) => {
     openChallenge(btn.dataset.id as ChallengeId)
 })
 function openChallenge(id: ChallengeId) {
+  if (!competitionPage.hidden) returnToLab()
   showLab()
   const pair = challenges[id],
     entry = journal[id]
   const restore = (index: number) => {
     const saved = entry.recent[index]
-    return physicsReady && saved
+    return saved
       ? simulate(saved.settings, saved.prediction, entry.runs - index)
       : null
   }
@@ -728,17 +734,19 @@ element('coach').addEventListener('click', async () => {
 })
 const requested = location.hash.slice(1).split('/')[0] as ChallengeId
 const restoreCare = location.hash === '#' + requested + '/care'
-openChallenge(challengeIds.includes(requested) ? requested : 'forest')
 initializePhysics()
   .then(() => {
-    physicsReady = true
-    if (journal[settings.challenge].runs) openChallenge(settings.challenge)
-    else refresh()
+    document.documentElement.removeAttribute('data-starting')
+    openChallenge(challengeIds.includes(requested) ? requested : 'forest')
     if (restoreCare && !element('care-invite').hidden) {
       history.replaceState(null, '', '#' + settings.challenge + '/care')
       showCare(false)
     }
   })
-  .catch(() => {
-    element('run-help').textContent = 'The physics engine could not load. Refresh to try again.'
+  .catch((error) => {
+    console.error('HypoBio could not start', error)
+    document.documentElement.setAttribute('data-starting', '')
+    element('startup-message').textContent =
+      'The game couldn’t start. Try reloading or open this link in a browser with WebAssembly enabled.'
+    element('retry').hidden = false
   })
