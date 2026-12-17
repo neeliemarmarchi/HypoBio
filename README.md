@@ -2,7 +2,7 @@
 
 **Remix nature. Test the limits.**
 
-[Play HypoBio in your browser](https://neeliemarmarchi.github.io/HypoBio/)
+[Play HypoBio in your browser](https://neeliemarmarchi.github.io/HypoBio/) · [Download the five-slide pitch (PowerPoint)](https://raw.githubusercontent.com/neeliemarmarchi/HypoBio/main/SIChallenge/HypoBio%20-%202027%20AI%20Illinois%20Challenge%20Pitch.pptx)
 
 Predict how animals will move across six landscapes. Race with 18 animals and unlock five more in two-player championships. Change one condition, run the experiment, and use the results to explain what happened.
 
