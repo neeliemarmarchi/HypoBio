@@ -68,6 +68,7 @@ import { loadJournal, record, saveJournal } from './progress'
 import { openDissection } from './dissection'
 import { openCare } from './care'
 import { mountCompetition } from './competition'
+import { careerNote } from './careers'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T
@@ -313,13 +314,14 @@ function showResults(run: Run) {
     const f = run.attempts[k]
     const metric =
       pair.mode === 'flight'
-        ? `${f.height.toFixed(1)} m final height`
+        ? `${f.height.toFixed(2)} m final height`
         : pair.mode === 'jump'
-          ? `${f.distance.toFixed(1)} m across · ${Math.max(f.height, 0).toFixed(1)} m high`
+          ? `${f.distance.toFixed(2)} m across · ${Math.max(f.height, 0).toFixed(1)} m high`
           : `${Math.min(run.settings.distance, f.distance).toFixed(2)} m covered`
     element(pair[k].id + '-result').innerHTML =
       `<strong class="${f.reached ? '' : 'miss'}">${outcome(f.reached)}</strong><small>${f.time.toFixed(2)} s · ${metric}</small>`
   }
+  element('solo-career').innerHTML = careerNote(run, previous)
   element('quick-results').innerHTML = slots
     .map(
       (k) =>
@@ -394,6 +396,7 @@ playButton.addEventListener('click', () => {
   current = run
   coachRequest++
   element('insight').hidden = true
+  element('solo-career').replaceChildren()
   for (const k of slots) element(pair[k].id + '-result').replaceChildren()
   element('profile-run').textContent = 'RUN ' + String(run.number).padStart(2, '0')
   play(run)
@@ -585,6 +588,7 @@ function openChallenge(id: ChallengeId) {
     .map((t, i) => `<option value="${i}">${t.name}</option>`)
     .join('')
   element('cards').innerHTML = slots.map(profileMarkup).join('')
+  element('solo-career').replaceChildren()
   const sliders = activeSliders(id)
   element('target-control').innerHTML = rangeMarkup(sliders[0])
   element('extra-sliders').innerHTML = sliders.slice(1).map(rangeMarkup).join('')

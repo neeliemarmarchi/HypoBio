@@ -3,6 +3,32 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { initialSettings } from '../src/settings'
 
+test('the career question stays optional and updates after a new run', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/')
+  const hint = page.locator('#solo-career summary')
+  const note = page.locator('#solo-career details > div')
+  await expect(hint).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Both animals' }).check()
+  await page.locator('#run').click()
+  await expect(hint).toBeVisible()
+  await expect(note).toBeHidden()
+  await hint.press('Enter')
+  await expect(note).toContainText('Wildlife biologist')
+  await expect(note).toContainText('3.75 m')
+  await page.locator('#advanced summary').click()
+  await page.locator('#mass').fill('1.5')
+  await page.getByRole('radio', { name: 'Bat only' }).check()
+  await page.locator('#run').click()
+  await expect(page.locator('#arena-status')).toContainText('Run 2 complete')
+  await expect(note).toBeHidden()
+  await hint.press('Space')
+  await expect(note).toContainText('3.75 m and 2.00 m')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.locator('[data-id=alpine]').click()
+  await expect(hint).toHaveCount(0)
+})
+
 test('Run guides the player to a prediction and keeps it during setup', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 })
   await page.goto('/')

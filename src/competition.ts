@@ -4,6 +4,7 @@ import { availableAnimals, champion, loadSeries, newSeries, saveSeries, scoreRac
 import { setupComeback, type RaceSetup } from './comeback'
 import { rewards } from './raceSpecies'
 import { assetUrl } from './assets'
+import { careerNote } from './careers'
 import { ageProfiles, challenges, sexProfiles, terrainFor, type RaceAnimal } from './challenges'
 import { burstConfetti } from './confetti'
 import {
@@ -137,6 +138,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
             <button type="button" class="quiet-button" id="race-cancel">Back to results</button>
           </fieldset>
           <p id="race-error" role="status"></p>
+          <div id="race-career"></div>
         </section>
       </div>
     </section>`
@@ -354,6 +356,8 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       <span>${raceMeasurement(run.attempts[slot], event)}</span>
       ${change && slot === challenger && previous
         ? `<small>Before · ${raceMeasurement(previous.attempts[slot], event)}</small>` : ''}</div>`).join('')
+    const focus = winner ?? 'first'
+    get('race-career').innerHTML = careerNote(run, previous, { slot: focus, animal: animals[focus] })
     results.hidden = false
     results.classList.toggle('settled', !!challenger)
     tune.hidden = redraft.hidden = !!challenger

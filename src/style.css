@@ -1256,6 +1256,45 @@ select:focus-visible {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+.career {
+  margin-top: 4px;
+  border: 0;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+.career summary {
+  width: fit-content;
+  min-height: 36px;
+  padding-inline: 3px;
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: inherit;
+}
+.career summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.career summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.career[open] summary::before {
+  transform: rotate(45deg);
+}
+.career div {
+  max-width: 60ch;
+  text-wrap: balance;
+  border-left: 2px solid var(--tint-edge);
+  padding-left: 12px;
+}
+.career strong {
+  display: block;
+  color: var(--ink);
+}
 .stats {
   display: flex;
   justify-content: space-between;

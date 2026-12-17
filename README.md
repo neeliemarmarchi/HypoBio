@@ -97,6 +97,8 @@ Choose a landscape at the top of the page. The game uses five regions, with the 
 
 [Challenge data](src/challenges.ts) contains the hypothetical individual masses, terrain effects and movement parameters. [Field notes](src/fieldFacts.ts) cite each animal fact and appear in the Field guide. On timed courses Rapier applies a forward push and speed-dependent resistance along the trail or river. Ground or water supports the animal. Hills add a backward gravity component. A swim uses speed relative to the current. A leap uses a fixed launch angle and takeoff speed followed by gravity. The body must clear the far lip within three seconds. Lanes are separated visually for comparison, and half-second dots show changes in pace.
 
+**Who uses this number?** opens a short [career question](src/careers.ts) under the animal profiles or two-player results. Try Forest flight twice, increasing only the squirrel’s mass multiplier to 1.5× for the second run. As a wildlife biologist, could you fit both recorded heights into one landing zone? Exploring a job is optional and leaves the score unchanged.
+
 ## Animal Care
 
 In Forest flight, put the target at 8 m and run with the starting profiles. Choose **Animal Care** below the arena. Tap each numbered sign to highlight a body region, select one of three explanations and choose **Watch care**. Pause, jump between stages or replay. With reduced motion the player advances one step at a time. If both animals miss, switch animals at the top. **Back to experiment** keeps the result, trace and progress.
