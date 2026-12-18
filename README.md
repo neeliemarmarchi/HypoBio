@@ -12,7 +12,7 @@ Predict how animals will move across six landscapes. Race with 18 animals and un
 
 ## What players learn
 
-[<img src="screenshots/fun-and-learning.png" alt="Race a friend to test a prediction. Explore a bat’s wing bones. Compare jump heights in slow motion. Ask the science coach how extra weight changes a squirrel’s glide. Open Diet and traits to compare what jaguars and capybaras eat. Try one of ten wildlife professions." width="820">](screenshots/fun-and-learning.png)
+[<img src="screenshots/fun-and-learning.png" alt="Predict whether your zebra will win a race. Explore a bat’s wing bones. Compare a snow leopard’s jumps in slow motion. Ask the science coach how weight affects a flying squirrel’s glide. In Diet and traits, compare a swimming capybara’s diet with a jaguar’s. Explore ten wildlife professions, including how urban ecologists track foxes." width="820">](screenshots/fun-and-learning.png)
 
 ## Try the 25 cm challenge
 
