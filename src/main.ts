@@ -29,6 +29,7 @@ import { burstConfetti } from './confetti'
 import { Arena } from './scene'
 import { initializePhysics, simulate, type Run } from './model'
 import { assumptions, sources, measurements } from './science'
+import { dietFacts } from './fieldFacts'
 import {
   challenges,
   challengeIds,
@@ -694,11 +695,17 @@ const formattedMeasurements = [
   ['Estimated membrane area', '154 cm²', measurements.wingAreaEstimate],
   ['Big brown bat reference', '14–16 g adult means', measurements.batMassRange],
 ] as const
-function openGuide(traitsOnly = false) {
+function openGuide(profilesOnly = false) {
   const id = settings.challenge,
     pair = challenges[id]
   const biology = challengeFacts(id)
-  const traitSection = `<h3>Age and body mass</h3>${profileAssumptions.map((t) => `<p>${t}</p>`).join('')}
+  const profileSection = `<h3>What do they eat in the wild?</h3>${slots
+    .map((k) => {
+      const diet = dietFacts[pair[k].id]
+      return `<p>${diet.text} ${sourceLink(diet)}</p>`
+    })
+    .join('')}
+ <h3>Age and body mass</h3>${profileAssumptions.map((t) => `<p>${t}</p>`).join('')}
  <dl>${slots
    .map((k) => {
      const a = pair[k]
@@ -707,8 +714,8 @@ function openGuide(traitsOnly = false) {
    .join(
      '',
    )}</dl><p>Each preset represents one example animal. Real individuals vary. The game uses body mass, size and effort to calculate movement.</p>`
-  element('guide-content').innerHTML = traitsOnly
-    ? traitSection
+  element('guide-content').innerHTML = profilesOnly
+    ? profileSection
     : `
  <h3>${pair.title}</h3><p>${questionFor(settings)}</p>
  <ol><li>Pick a terrain, age and body mass. Predict which animals will reach the goal.</li>
@@ -726,7 +733,7 @@ function openGuide(traitsOnly = false) {
  <ul>${assumptions.map((a) => '<li>' + a + '</li>').join('')}</ul>`
      : '<p>Individual masses, speeds, age and terrain effects are hypothetical. Try changing one variable to test its effect on the model.</p>'
  }
- ${traitSection}
+ ${profileSection}
  <h3>Field notes</h3><ul>${biology.map((f) => `<li>${f.text} ${sourceLink({ title: f.source, url: f.url })}</li>`).join('')}</ul><p>${sourceLink(sources.rapier)}</p>
  <h3>Keyboard controls</h3><p>Use Tab to move, arrow keys to choose options and adjust sliders, and Space or Enter on buttons. Escape closes this guide.</p>`
   guide.showModal()

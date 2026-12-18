@@ -51,3 +51,67 @@ export const fieldFacts = {
     url: 'https://animals.sandiegozoo.org/animals/capybara',
   },
 } as const
+
+// Wild diets are field observations, independent of the simulation's mass and effort settings.
+export const dietFacts = {
+  squirrel: {
+    text: 'Northern flying squirrels eat fungi, including truffles that grow underground.',
+    title: 'U.S. Fish and Wildlife Service',
+    url: 'https://www.fws.gov/species/carolina-northern-flying-squirrel-glaucomys-sabrinus-coloratus',
+  },
+  bat: {
+    text: 'Big brown bats use strong jaws to crunch through beetles’ hard shells.',
+    title: 'Washington Department of Fish and Wildlife',
+    url: 'https://wdfw.wa.gov/species-habitats/species/eptesicus-fuscus',
+  },
+  cheetah: {
+    text: 'Cheetahs chase small antelopes, including Thomson’s gazelles.',
+    title: 'Cheetah Conservation Fund',
+    url: 'https://cheetah.org/kids/cheetah-facts/',
+  },
+  gazelle: {
+    text: 'Thomson’s gazelles graze on short grass and eat more leaves in the dry season.',
+    title: 'Animal Diversity Web',
+    url: 'https://animaldiversity.org/accounts/Eudorcas_thomsonii/',
+  },
+  leopard: {
+    text: 'Snow leopards hunt wild sheep and goats, including bharal and ibex.',
+    title: 'Snow Leopard Trust',
+    url: 'https://snowleopard.org/snow-leopard-facts/prey/',
+  },
+  bharal: {
+    text: 'Bharal eat mostly grass. In winter they also nibble shrubs.',
+    title: 'Animal Diversity Web',
+    url: fieldFacts.bharal.url,
+  },
+  fox: {
+    text: 'Red foxes eat small mammals, worms and even berries.',
+    title: 'The Wildlife Trusts',
+    url: 'https://www.wildlifetrusts.org/wildlife-explorer/mammals/red-fox',
+  },
+  hare: {
+    text: 'European hares graze on grass and chew bark from young trees.',
+    title: 'The Wildlife Trusts',
+    url: fieldFacts.hare.url,
+  },
+  kangaroo: {
+    text: 'Red kangaroos get both food and water from the green grasses they eat.',
+    title: 'Perth Zoo',
+    url: 'https://perthzoo.wa.gov.au/animal/Red-Kangaroo',
+  },
+  emu: {
+    text: 'Emus eat fruit, seeds and insects. They spread seeds as they travel.',
+    title: 'Australian Museum',
+    url: fieldFacts.emu.url,
+  },
+  jaguar: {
+    text: 'Jaguars hunt animals along rivers, including capybaras and caimans.',
+    title: 'Panthera',
+    url: 'https://panthera.org/blog-post/giant-otters-water-jaguars-think-twice',
+  },
+  capybara: {
+    text: 'Capybaras eat grasses and water plants. Bacteria in their gut help break down the fiber.',
+    title: 'San Diego Zoo',
+    url: fieldFacts.capybara.url,
+  },
+} as const

@@ -2,6 +2,35 @@ import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { initialSettings } from '../src/settings'
+import { challenges, challengeIds } from '../src/challenges'
+import { dietFacts } from '../src/fieldFacts'
+
+test('Diet and traits follows the current pair without changing an experiment', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/')
+  const link = page.getByRole('button', { name: 'Diet and traits' })
+  const guide = page.getByRole('dialog', { name: 'Field guide' })
+  for (const id of challengeIds) {
+    await page.locator(`[data-id="${id}"]`).click()
+    const choice = page.getByRole('radio', { name: 'Both animals' })
+    await choice.check()
+    await expect(guide).toBeHidden()
+    await link.press('Enter')
+    await expect(guide.getByText('What do they eat in the wild?')).toBeVisible()
+    await expect(guide.getByText('Age and body mass', { exact: true })).toBeVisible()
+    const { first, second } = challenges[id]
+    for (const animal of [first, second]) {
+      const diet = dietFacts[animal.id]
+      const note = guide.locator('p').filter({ hasText: diet.text })
+      await expect(note.getByRole('link')).toHaveAttribute('href', diet.url)
+    }
+    expect(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(link).toBeFocused()
+    await expect(choice).toBeChecked()
+  }
+  await expect(page.locator('#progress-count')).toHaveText('0/6')
+})
 
 test('the career question stays optional and updates after a new run', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })

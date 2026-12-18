@@ -115,7 +115,9 @@ Choose a landscape at the top of the page. The game uses five regions, with the 
 | Oceania | Outback bound | Red kangaroo and emu | Change hard earth to sand or a slope. |
 | Americas · South | River crossing | Jaguar and capybara | Swim in still water, upstream or downstream. |
 
-**Animal profiles** lets you select age and body mass independently for each animal. Reference selects its starting mass. Other presets are labeled relative to that value. Both alternate squirrels are heavier. Preset mass changes body size as well. For a test with the same membrane area, use the advanced squirrel mass multiplier. Juveniles use 85% of adult length and 72% effort. Older adults use 84% effort. These are hypothetical examples.
+Under **Animal profiles**, choose **Diet and traits** to compare what both animals eat in the wild. These [diet facts](src/fieldFacts.ts) don’t affect the simulation.
+
+You can select age and body mass independently for each animal. Reference selects its starting mass. Other presets are labeled relative to that value. Both alternate squirrels are heavier. Preset mass changes body size as well. For a test with the same membrane area, use the advanced squirrel mass multiplier. Juveniles use 85% of adult length and 72% effort. Older adults use 84% effort. These are hypothetical examples.
 
 **Progress** counts completed challenges, runs and correct predictions for this browser. Replays and unfinished attempts do not count. Each pair retains its two most recent settings, predictions and outcomes in local storage. The solver reconstructs these paths when you revisit a challenge. Progress also counts first attempts at the explanation questions once per run. Opening the same question again leaves those totals unchanged. Resetting the controls preserves your record. **Clear my data** asks you to confirm before erasing the journal, race scores, unlocks, palette and sound preferences in this browser and restarting the game. If local storage is unavailable, progress lasts for the current visit.
 
