@@ -4,7 +4,8 @@ import { availableAnimals, champion, loadSeries, newSeries, saveSeries, scoreRac
 import { setupComeback, type RaceSetup } from './comeback'
 import { rewards } from './raceSpecies'
 import { assetUrl } from './assets'
-import { careerNote } from './careers'
+import { careerCase } from './careers'
+import { openProfessions } from './professions'
 import { ageProfiles, challenges, massLabels, terrainFor, type RaceAnimal } from './challenges'
 import { burstConfetti } from './confetti'
 import {
@@ -147,7 +148,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
             <button type="button" class="quiet-button" id="race-cancel">Back to results</button>
           </fieldset>
           <p id="race-error" role="status"></p>
-          <div id="race-career"></div>
+          <button type="button" class="coach-link job-link" id="race-career" aria-haspopup="dialog">Who uses this number?</button>
         </section>
       </div>
     </section>`
@@ -333,6 +334,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
 
   function setBusy(value: boolean) {
     busy = value
+    get<HTMLButtonElement>('race-career').disabled = value
     forecast.disabled = value || !!challenger
     start.disabled = value || !!challenger || !forecast.value
     practice.disabled = value
@@ -394,7 +396,8 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       ? 'Science coach · ' + comebackCoach(previous, run, challenger, event)
       : raceVerdict(run, forecast.value)
     const focus = winner ?? 'first'
-    get('race-career').innerHTML = careerNote(run, previous, { slot: focus, animal: animals[focus] })
+    const record = careerCase(run, previous, { slot: focus, animal: animals[focus] })
+    get('race-career').onclick = () => openProfessions(record.job, record, true)
     results.hidden = false
     results.classList.toggle('settled', !!challenger)
     tune.hidden = redraft.hidden = !!challenger

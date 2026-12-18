@@ -3,6 +3,7 @@ import './style.css'
 import {
   createIcons,
   BookOpen,
+  BriefcaseBusiness,
   Trees,
   SlidersHorizontal,
   RotateCcw,
@@ -71,7 +72,9 @@ import { clearGameData, loadJournal, record, recordCheck, saveJournal } from './
 import { openDissection } from './dissection'
 import { openCare } from './care'
 import { mountCompetition } from './competition'
-import { careerNote } from './careers'
+import { careerCase } from './careers'
+import { openProfessions } from './professions'
+import { jobFor } from './professionsData'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T
@@ -83,6 +86,7 @@ const arena = new Arena(element('arena'))
 const playButton = element<HTMLButtonElement>('run')
 const replayButton = element<HTMLButtonElement>('replay')
 const predictionWin = element('prediction-win')
+const professions = element<HTMLDialogElement>('professions-dialog')
 const guide = element<HTMLDialogElement>('guide-dialog')
 const coach = element<HTMLDialogElement>('coach-dialog')
 const progress = element<HTMLDialogElement>('progress-dialog')
@@ -106,6 +110,7 @@ let forceArrows = false
 createIcons({
   icons: {
     BookOpen,
+    BriefcaseBusiness,
     Trees,
     SlidersHorizontal,
     RotateCcw,
@@ -151,7 +156,7 @@ competitionButton.addEventListener('click', () => {
   competition.open()
   window.scrollTo(0, 0)
 })
-for (const dialog of [guide, coach, progress, dissection]) {
+for (const dialog of [guide, coach, progress, dissection, professions]) {
   dialog.querySelector('.close')!.addEventListener('click', () => dialog.close())
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close()
@@ -287,6 +292,7 @@ function refresh() {
   playButton.querySelector('span')!.textContent =
     phase === 'running' ? 'Running…' : 'Run experiment'
   competitionButton.disabled = locked
+  element<HTMLButtonElement>('open-professions').disabled = locked
   replayButton.disabled = !current || locked
   element<HTMLFieldSetElement>('prediction').disabled = locked
   element<HTMLButtonElement>('open-progress').disabled = locked
@@ -341,7 +347,6 @@ function showResults(run: Run) {
     element(pair[k].id + '-result').innerHTML =
       `<strong class="${f.reached ? '' : 'miss'}">${outcome(f.reached)}</strong><small>${f.time.toFixed(2)} s · ${metric}</small>`
   }
-  element('solo-career').innerHTML = careerNote(run, previous)
   element('quick-results').innerHTML = slots
     .map(
       (k) =>
@@ -414,7 +419,6 @@ playButton.addEventListener('click', () => {
   current = run
   coachRequest++
   element('insight').hidden = true
-  element('solo-career').replaceChildren()
   for (const k of slots) element(pair[k].id + '-result').replaceChildren()
   element('profile-run').textContent = 'RUN ' + String(run.number).padStart(2, '0')
   play(run)
@@ -422,6 +426,13 @@ playButton.addEventListener('click', () => {
 replayButton.addEventListener('click', () => {
   if (current && !busy()) play(current, true)
 })
+function exploreJobs(direct: boolean) {
+  if (busy()) return
+  const record = current && phase === 'complete' ? careerCase(current, previous) : undefined
+  openProfessions(jobFor[settings.challenge], record, direct)
+}
+element('open-professions').onclick = () => exploreJobs(false)
+element('solo-career').onclick = () => exploreJobs(true)
 element('open-dissection').addEventListener('click', () => {
   if (!busy()) openDissection(dissection, settings, current)
 })
@@ -654,7 +665,6 @@ function openChallenge(id: ChallengeId, shared: Settings | null = null) {
     .map((t, i) => `<option value="${i}">${t.name}</option>`)
     .join('')
   element('cards').innerHTML = slots.map(profileMarkup).join('')
-  element('solo-career').replaceChildren()
   const sliders = activeSliders(id)
   element('target-control').innerHTML = rangeMarkup(sliders[0])
   element('extra-sliders').innerHTML = sliders.slice(1).map(rangeMarkup).join('')

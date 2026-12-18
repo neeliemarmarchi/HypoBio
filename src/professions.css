@@ -1,0 +1,124 @@
+/* Reuse the space beside sharing and two-player play, including on a phone. */
+#lab .race-entry #open-professions {
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border-color: var(--line);
+}
+#lab .race-entry #open-professions:hover { background: var(--card) }
+#open-professions svg { color: var(--accent); width: 17px; height: 17px }
+#lab .race-entry #share-status { margin-left: auto; margin-right: 0 }
+#professions-dialog { max-width: min(780px, 95vw); max-height: 90dvh; overscroll-behavior: contain }
+#professions-dialog .dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 14px 22px;
+  gap: 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#professions-title { font-size: 1.85rem; outline: none }
+#professions-dialog .close { flex: none }
+#all-jobs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  min-height: 30px;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  font-size: .88rem;
+}
+#all-jobs svg, .job-links svg { height: 16px; width: 16px; vertical-align: middle }
+#professions-content { padding: 16px 22px 22px; line-height: 1.45 }
+.job-intro, .job-work, .job-links { display: flex; align-items: center; gap: 14px }
+.job-intro, .job-work { margin-bottom: 16px; color: var(--text) }
+.job-intro { justify-content: space-between }
+.job-intro p { max-width: 51ch }
+.job-intro img { width: 105px; height: 60px; object-fit: contain }
+.job-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.job-card, .job-choice {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  text-align: left;
+  font-size: .96rem;
+}
+.job-card { line-height: 1.3; min-height: 78px; scroll-margin-top: 86px }
+.job-card:first-child { border-color: var(--tint-edge); background: var(--tint) }
+.job-card strong { display: block; margin-bottom: 4px }
+.job-card span span { font-size: .85rem; color: var(--text) }
+.job-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--well);
+  color: var(--accent);
+}
+.job-icon svg { height: 22px; width: 22px }
+.job-card > svg { margin-left: auto; flex: none; width: 16px; color: var(--dim) }
+.job-card:hover, .job-choice:hover, .job-choice[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--tint-hover);
+}
+.job-puzzle { border-radius: 10px; background: var(--well); padding: 18px }
+.job-puzzle .micro { color: var(--accent) }
+.job-puzzle p { margin: 6px 0 16px }
+.job-puzzle fieldset { border: none; padding: 0; margin: 0; min-width: 0 }
+.job-puzzle legend { font-weight: 700; padding: 0 }
+.job-choice { width: 100%; margin-top: 8px; padding: 9px 12px }
+.job-choice span { color: var(--accent); font: 500 .91rem var(--mono) }
+.job-feedback:not(:empty) { padding-top: 14px; color: var(--text) }
+.job-feedback strong { color: var(--accent) }
+.job-links { flex-wrap: wrap; justify-content: space-between; margin-top: 14px }
+.job-links a, .job-links button { font-size: .88rem }
+.job-links a { color: var(--text) }
+#verdict .verdict-copy { flex: 1 }
+#verdict .job-link, #race-career, #care-profession {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.3;
+  min-height: 30px;
+  padding: 2px 0;
+  text-decoration: none;
+  font-weight: 500;
+}
+#verdict .job-link:hover, #race-career:hover, #care-profession:hover { text-decoration: underline }
+.job-link svg { width: 16px; height: 16px }
+#race-career, #care-profession { margin-top: 10px }
+@media (max-width: 700px) {
+  #professions-content { padding: 12px }
+  #professions-dialog .dialog-head { padding: 10px 14px }
+  #professions-title { font-size: 1.54rem }
+  .job-grid { grid-template-columns: 1fr; gap: 7px }
+  .job-card { min-height: 66px; padding: 9px; gap: 10px }
+  .job-intro img { width: 74px }
+  .job-intro p, .job-work p, .job-puzzle { font-size: .92rem }
+  .job-work { gap: 8px }
+  .job-puzzle { padding: 12px }
+  .job-choice { font-size: .9rem }
+}
+@media (max-width: 490px) {
+  #lab .race-entry .quiet-button { padding: 7px 6px; gap: 5px; font-size: .8rem }
+  #copy-challenge span span { display: none }
+  #lab .race-entry #share-status { order: 1; width: 100%; text-align: center }
+}
+@media (max-width: 370px) {
+  #open-professions svg { display: none }
+  #lab .race-entry .quiet-button { font-size: .76rem; padding: 7px 4px }
+}

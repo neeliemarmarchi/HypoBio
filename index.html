@@ -97,8 +97,11 @@
     </header>
     <main class="wrap" id="lab">
       <div class="race-entry">
+        <button class="quiet-button" id="open-professions" aria-haspopup="dialog">
+          <i data-lucide="briefcase-business"></i>Professions
+        </button>
         <span id="share-status" role="status"></span>
-        <button class="quiet-button" id="copy-challenge">Copy challenge link</button>
+        <button class="quiet-button" id="copy-challenge" aria-label="Copy challenge link"><span>Copy <span>challenge </span>link</span></button>
         <button type="button" class="quiet-button" id="open-competition">Two-player race</button>
       </div>
       <nav aria-label="Animal challenges" class="challenge-strip" id="challenges"></nav>
@@ -136,7 +139,12 @@
             <div id="verdict" hidden>
               <div id="quick-results"></div>
               <div class="answer-row">
-                <p id="prediction-feedback"></p>
+                <div class="verdict-copy">
+                  <p id="prediction-feedback"></p>
+                  <button class="coach-link job-link" id="solo-career" aria-haspopup="dialog">
+                    <i data-lucide="briefcase-business"></i>Who uses this number?
+                  </button>
+                </div>
                 <button id="coach" class="primary" aria-haspopup="dialog">
                   <i data-lucide="sparkles"></i>Why did this happen?
                 </button>
@@ -183,7 +191,6 @@
               ><span class="micro muted" id="profile-run">TWO SPECIES</span>
             </div>
             <div id="cards" class="cards"></div>
-            <div id="solo-career"></div>
             <p class="profile-note">
               Age and body mass choose hypothetical individuals. Reference uses the starting mass for each
               species. <button id="why-profiles" class="coach-link">How traits work</button>
@@ -272,6 +279,16 @@
         </div>
         <div id="anatomy"></div>
       </div>
+    </dialog>
+    <dialog id="professions-dialog" aria-labelledby="professions-title">
+      <div class="dialog-head">
+        <div>
+          <button type="button" id="all-jobs" hidden>All professions</button>
+          <h2 id="professions-title" tabindex="-1">Who helps animals?</h2>
+        </div>
+        <button class="close" aria-label="Close professions"><i data-lucide="x"></i></button>
+      </div>
+      <div id="professions-content"></div>
     </dialog>
     <dialog id="guide-dialog" aria-labelledby="guide-title">
       <div class="dialog-inner">

@@ -5,6 +5,7 @@ import { challenges, terrainFor } from './challenges'
 import type { Run } from './model'
 import { slots, type Slot } from './settings'
 import { careCase, careSources, type CareCase } from './careCases'
+import { openProfessions } from './professions'
 import { careArt } from './careArt'
 
 const icons = () =>
@@ -52,6 +53,7 @@ function movie(root: HTMLElement, patient: CareCase, paint: ReturnType<typeof ca
     playing = false
   }
   function label() {
+    root.querySelector<HTMLButtonElement>('#care-profession')!.hidden = playing
     transport.textContent =
       elapsed >= duration * steps.length
         ? 'Replay care'
@@ -146,6 +148,7 @@ function caseView(root: HTMLElement, patient: CareCase, other: () => void, leave
     <aside class="care-safety"><i data-care-icon="shield-check"></i><div>
       <strong>In real life, keep your distance.</strong> Never touch or feed wild animals. Tell an adult and ask them to contact a licensed wildlife rehabilitator if the animal may be hurt.
       ${bat ? 'If you may have touched a bat, tell an adult and get medical help right away.' : ''}
+      <div><button type="button" id="care-profession" class="coach-link job-link" aria-haspopup="dialog">Who helps an injured animal?</button></div>
       <div><a href="${careSources.clinic}" target="_blank" rel="noreferrer">Illinois Wildlife Medical Clinic</a>
       <a href="${bat ? careSources.bats : careSources.help}" target="_blank" rel="noreferrer">${bat ? 'CDC bat safety' : 'Wildlife Center of Virginia'}</a></div>
     </div></aside>`
@@ -180,6 +183,8 @@ function caseView(root: HTMLElement, patient: CareCase, other: () => void, leave
         if (matchMedia('(max-width:760px)').matches) watch.scrollIntoView({ block: 'nearest' })
       }),
   )
+  const job = root.querySelector<HTMLButtonElement>('#care-profession')!
+  job.onclick = () => openProfessions('recovery', undefined, true)
   get('other').onclick = other
   get('done').onclick = leave
   watch.onclick = () => {

@@ -117,7 +117,13 @@ Choose a landscape at the top of the page. The game uses five regions, with the 
 
 [Challenge data](src/challenges.ts) contains the hypothetical individual masses, terrain effects and movement parameters. [Field notes](src/fieldFacts.ts) cite each animal fact and appear in the Field guide. On timed courses Rapier applies a forward push and speed-dependent resistance along the trail or river. Ground or water supports the animal. Hills add a backward gravity component. A swim uses speed relative to the current. A leap uses a fixed launch angle and takeoff speed followed by gravity. The body must clear the far lip within three seconds. Lanes are separated visually for comparison, and half-second dots show changes in pace.
 
-**Who uses this number?** opens a short [career question](src/careers.ts) under the animal profiles or two-player results. Try Forest flight twice, increasing only the squirrel’s mass multiplier to 1.5× for the second run. As a wildlife biologist, could you fit both recorded heights into one landing zone? Exploring a job is optional and leaves the score unchanged.
+## Professions
+
+Choose **Professions** above the animal challenges to [explore ten jobs](src/professionsData.ts). Each one has a short decision to make, an explanation and a link to real work in the field. Practice cases use fictional data. You can close the window at any time. The game keeps your setup and score and does not save your answers.
+
+[<img src="screenshots/09-professions.png" alt="Who helps animals? Ten jobs include checking an owl’s recovery, finding a mistake in an AI fox finder and designing wings for a robot bat." width="650">](screenshots/09-professions.png)
+
+After an experiment or a two-player race, **Who uses this number?** opens a [question about your result](src/careers.ts). Try Forest flight twice, increasing only the squirrel’s mass multiplier to 1.5× for the second run. As a wildlife biologist, could you fit both recorded heights into one landing zone? In Animal Care, choose **Who helps an injured animal?** to try a wildlife rehabilitator’s job.
 
 ## Animal Care
 
