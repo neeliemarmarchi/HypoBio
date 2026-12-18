@@ -137,6 +137,8 @@ The [University of Illinois Wildlife Medical Clinic](https://vetmed.illinois.edu
 
 Open **Animal anatomy** beneath any arena. Pick **Outside**, **Muscles** or **Bones**. The numbered points pulse once in sequence when you switch layers, unless your device requests reduced motion. Drag **Reveal** to compare layers, then select a numbered point or its matching label. Each of the 24 [anatomy notes](src/anatomyNotes.ts) links to a source. The [landmarks](src/landmarks.ts) locate selected movement structures in simplified diagrams.
 
+Choose **Close-up** beside either animal and pick a region. Drag or use the arrow keys to pan. Switch layers to inspect the same spot under the skin. Try the squirrel’s **Wrist support** and the bat’s **Thumb**, then use **Back to pair** to return to your experiment. The [illustrated anatomy guide](docs/anatomy.md) explains the drawings, their limits and the sources behind them.
+
 After an experiment, **Test one trait** reruns one animal from the last completed run. Try a 4 m target in the forest. Compare the squirrel at 50%, 100% and 150% membrane area. It can miss both below and above the zone. Use the arrow keys for small steps, Home or End for the extremes, and Escape to close.
 
 The [trial](src/traitLab.ts) varies effective membrane area, the bat’s maximum wing force, takeoff speed, running push or paddling force. All changes are hypothetical. Rapier calculates the whole animal’s movement. It cannot single out a bone or muscle as the cause of a win in nature. The trial leaves both recorded paths, predictions, controls, progress and the coach’s evidence intact.

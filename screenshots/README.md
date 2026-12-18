@@ -20,6 +20,8 @@ Select a numbered body part in **Animal anatomy**. Compare the squirrel’s glid
 
 ![The Bones view identifies the squirrel’s gliding membrane and the bat’s long wing fingers.](04-inspect-anatomy.png)
 
+Use **Close-up** to [compare the squirrel’s wrist and the bat’s hand](../docs/anatomy.md). Which parts hold each flying surface open?
+
 At a 4 m target, the squirrel reaches the zone with its starting membrane area. In the hypothetical trials below, change only membrane area. At 50%, it finishes below the zone. At 150%, it finishes above the zone. What would you test between those settings?
 
 | 50% membrane area | 150% membrane area |

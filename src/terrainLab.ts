@@ -8,7 +8,7 @@ import type { Settings, Slot } from './settings'
 export const modelLinks: Record<Animal['id'], [string, string]> = {
   squirrel: [
     'A larger spread changes lift and drag. A glide that reaches the target from a hollow can pass too high from a ridge.',
-    'The limbs hold the membrane open. Test the area exposed to airflow while keeping the squirrel’s mass fixed.',
+    'The wrist supports the gliding membrane. Test how its area affects the glide while keeping the squirrel’s mass fixed.',
   ],
   bat: [
     'The finger bones support the wing. Test the force the entire wing can produce. Finger length stays fixed.',

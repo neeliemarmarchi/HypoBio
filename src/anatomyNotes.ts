@@ -8,18 +8,18 @@ export const anatomyNotes = {
       url: 'https://www.mass.gov/info-details/northern-flying-squirrel',
     },
     {
-      name: 'Arms and legs',
-      text: 'The squirrel can bend or straighten its elbows and knees in midair. This changes the shape of its gliding surface.',
-      source: 'Bahlman and colleagues, Northern Flying Squirrel Glide Aerodynamics',
-      url: 'https://doi.org/10.1098/rsif.2012.0794',
+      name: 'Wrist support',
+      text: 'A strip of cartilage extends from each wrist to support the edge of the glide. Look for the turquoise strip just behind the front paw. This is the styliform cartilage.',
+      source: 'Thorington, Darrow and Anderson, Wing Tip Anatomy and Aerodynamics in Flying Squirrels',
+      url: 'https://doi.org/10.2307/1382860',
     },
   ],
   bat: [
     {
       name: 'Wing fingers',
-      text: 'Long finger bones support the thin skin of each wing. Bending the finger joints changes the wing’s shape in flight.',
-      source: 'National Park Service, How Bats Fly',
-      url: 'https://www.nps.gov/subjects/bats/how-bats-fly.htm',
+      text: 'Four long fingers spread the skin of each wing. Look closely at the front edge for two fingers running side by side. The short thumb sticks out at the wrist.',
+      source: 'Smithsonian Institution, Bat Facts',
+      url: 'https://www.si.edu/spotlight/bats/batfacts',
     },
     {
       name: 'Chest muscles',

@@ -113,8 +113,8 @@ test('all twelve diagrams, anatomical labels and citations stay usable at 360 px
           'aria-pressed',
           'true',
         )
-        await expect(card.locator('a')).toHaveAttribute('href', /^https:/)
-        await expect(card.locator('p')).not.toBeEmpty()
+        await expect(card.locator('.an-note a')).toHaveAttribute('href', /^https:/)
+        await expect(card.locator('.an-note p')).not.toBeEmpty()
       }
     }
     expect(await box.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBeTruthy()

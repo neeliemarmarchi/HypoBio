@@ -130,7 +130,7 @@ body:has(#dissection[open]) {
   line-height: 1.1;
 }
 #anatomy .an-card h3 {
-  margin: 12px 15px 7px;
+  margin: 0;
   color: var(--highlight);
 }
 .an-record,
@@ -153,7 +153,7 @@ body:has(#dissection[open]) {
   color: var(--miss);
 }
 .an-stage {
-  --art-height: clamp(142px, 20vh, 203px);
+  --art-height: clamp(156px, 22vh, 224px);
   height: calc(var(--art-height) + 18px);
   display: grid;
   place-items: center;
@@ -161,11 +161,7 @@ body:has(#dissection[open]) {
   background:
     linear-gradient(#b9ddbc09 1px, transparent 1px) center / 22px 22px,
     linear-gradient(90deg, #b9ddbc09 1px, transparent 1px) center / 22px 22px,
-    radial-gradient(
-      ellipse at center,
-      color-mix(in srgb, var(--stage), white 11%),
-      var(--stage) 80%
-    );
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--stage), white 11%), var(--stage) 80%);
   border-block: 1px solid var(--line);
 }
 .an-art {
@@ -174,13 +170,14 @@ body:has(#dissection[open]) {
   aspect-ratio: var(--aspect);
 }
 .an-art img,
+.an-overlay,
 .an-art canvas {
   position: absolute;
   width: 100%;
   height: 100%;
   inset: 0;
 }
-.an-art canvas {
+.an-overlay {
   clip-path: inset(0 calc(100% - var(--reveal)) 0 0);
 }
 .split .an-cut {
@@ -375,4 +372,158 @@ body:has(#dissection[open]) {
   .arena-footer {
     padding-inline: 10px;
   }
+}
+
+.an-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 9px 13px 7px;
+}
+.an-heading .an-zoom {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 0.81rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.exploring .an-intro,
+.exploring .an-test,
+.exploring .an-card:not(.enlarged),
+.enlarged .an-parts,
+.enlarged .an-record,
+.enlarged .an-note,
+.enlarged .an-pin {
+  display: none;
+}
+.exploring .an-toolbar {
+  margin-top: 4px;
+}
+.enlarged {
+  grid-column: 1 / -1;
+}
+.enlarged .an-stage {
+  height: clamp(245px, 45dvh, 496px);
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+.enlarged .an-art {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  user-select: none;
+}
+.enlarged .an-art img,
+.enlarged .an-art canvas {
+  inset: var(--crop-top, 0) auto auto var(--crop-left, 0);
+  width: var(--crop-width, 100%);
+  height: var(--crop-height, 100%);
+  max-width: none;
+  pointer-events: none;
+}
+.enlarged .magnified {
+  cursor: grab;
+  touch-action: none;
+}
+.enlarged .magnified:active {
+  cursor: grabbing;
+}
+.enlarged .magnified:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.an-detail {
+  padding: 12px 15px;
+}
+.an-regions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.an-regions button {
+  background: var(--card);
+  border-radius: 7px;
+  padding: 6px 12px;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 600;
+  min-height: 36px;
+}
+.an-regions button:hover {
+  border-color: var(--highlight);
+}
+.an-regions button[aria-pressed='true'] {
+  border-color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 11%, transparent);
+  color: var(--highlight);
+}
+.an-detail a {
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+@media (max-width: 740px) {
+  .enlarged .an-stage {
+    height: clamp(184px, min(36dvh, 77vw), 325px);
+  }
+  .an-detail {
+    padding: 10px;
+  }
+  .an-regions button {
+    font-size: 0.81rem;
+    padding: 6px 8px;
+    min-height: 38px;
+  }
+  .an-heading {
+    margin: 9px 10px;
+  }
+}
+.an-marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: var(--marker);
+  filter: drop-shadow(0 1px 2px #000a);
+}
+.an-marker::before,
+.an-marker::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+}
+.an-marker::before {
+  width: var(--lead-length);
+  height: 1.5px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--lead-angle));
+}
+.an-marker::after {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #19251f;
+  border-radius: 50%;
+  transform: translate(-45%, -50%);
+}
+.an-marker span {
+  position: absolute;
+  bottom: 39px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #102220;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.an-marker.below span {
+  top: 39px;
+  bottom: auto;
+}
+.an-toggle-label {
+  margin-left: 18px;
+  min-height: 32px;
 }

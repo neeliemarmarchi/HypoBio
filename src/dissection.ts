@@ -2,6 +2,7 @@ import { assetUrl } from './assets'
 import './dissection.css'
 import { drawAnatomy, type Layer } from './anatomyArt'
 import { anatomyNotes } from './anatomyNotes'
+import { mountDetail } from './anatomyDetail'
 import { poses } from './landmarks'
 import { challenges, terrainFor } from './challenges'
 import { outcome } from './evidence'
@@ -15,7 +16,10 @@ function specimen(s: Settings, k: Slot, run: Run | null) {
     notes = anatomyNotes[animal.id],
     a = run?.attempts[k]
   return `<article class="an-card ${k}" aria-label="${animal.name} anatomy">
-    <h3>${animal.name}</h3>
+    <div class="an-heading">
+      <h3>${animal.name}</h3>
+      <button type="button" class="an-zoom quiet-button" aria-expanded="false">Close-up</button>
+    </div>
     ${
       a
         ? `<div class="an-record"><b class="${a.reached ? 'hit' : 'miss'}">${outcome(a.reached)}</b>
@@ -23,9 +27,9 @@ function specimen(s: Settings, k: Slot, run: Run | null) {
         : ''
     }
     <div class="an-stage">
-      <div class="an-art">
-        <img alt="Side view of ${animal.name.toLowerCase()}" src="${assetUrl(animal.id + '.webp')}">
-        <canvas aria-hidden="true"></canvas>
+      <div class="an-art" role="group">
+        <img draggable="false" alt="${animal.name} in motion" src="${assetUrl(animal.id + '.webp')}">
+        <div class="an-overlay"><canvas aria-hidden="true"></canvas></div>
         <div class="an-cut"></div>
         ${notes.map((n, i) => `<button type="button" class="an-pin" data-part="${i}" aria-label="Locate ${n.name.toLowerCase()}"><span>${i + 1}</span></button>`).join('')}
       </div>
@@ -36,6 +40,7 @@ function specimen(s: Settings, k: Slot, run: Run | null) {
       ${run ? `<button class="quiet-button compare-terrain" aria-label="Compare terrains for ${animal.name}">Compare terrains</button>` : ''}
       </div>
     </div>
+    <div class="an-detail" hidden></div>
   </article>`
 }
 
@@ -66,12 +71,13 @@ function mountSpecimen(card: HTMLElement, s: Settings, k: Slot) {
     canvas = art.querySelector('canvas')!
   const buttons = card.querySelectorAll<HTMLButtonElement>('[data-part]')
   let layer: Layer = 'Bones'
+  const updateLabel = mountDetail(card, challenges[s.challenge][k])
 
   function selectPart(part: number) {
     const n = notes[part]
     for (const b of buttons) b.setAttribute('aria-pressed', String(Number(b.dataset.part) === part))
-    card.querySelector('p')!.textContent = n.text
-    const source = card.querySelector('a')!
+    card.querySelector('.an-note p')!.textContent = n.text
+    const source = card.querySelector<HTMLAnchorElement>('.an-note a')!
     source.href = n.url
     source.title = n.source
     source.setAttribute(
@@ -104,11 +110,12 @@ function mountSpecimen(card: HTMLElement, s: Settings, k: Slot) {
   art.hidden = true
   if (image.naturalWidth) placeArt()
   else image.onload = placeArt
-  return (next: Layer) => {
+  function draw(next: Layer) {
     if (next === layer) return
     layer = next
     if (image.naturalWidth) drawAnatomy(canvas, image, id, layer)
   }
+  return { draw, updateLabel }
 }
 
 function mountTrial(box: HTMLElement, run: Run) {
@@ -186,7 +193,7 @@ export function openDissection(dialog: HTMLDialogElement, draft: Settings, run: 
     </div>
     <div class="an-pair">${slots.map((k) => specimen(s, k, run)).join('')}</div>
     ${run ? '<section class="an-test" aria-label="Hypothetical trait test"></section>' : ''}
-    <p class="an-caption">These diagrams show selected structures. The model uses whole-body motion and forces. ${run ? 'Trait tests leave your recorded run and progress unchanged.' : ''}</p>
+    <p class="an-caption">Illustrations show selected structures in approximate positions. Pale strands on the muscle layer are tendons. The model uses whole-body motion and forces. ${run ? 'Trait tests leave your recorded run and progress unchanged.' : ''}</p>
     </div><section class="an-terrains" aria-label="Terrain comparison" hidden></section>`
   const drawings = slots.map((k) =>
     mountSpecimen(content.querySelector<HTMLElement>('.an-card.' + k)!, s, k),
@@ -201,6 +208,7 @@ export function openDissection(dialog: HTMLDialogElement, draft: Settings, run: 
     if (active !== visibleLayer) pulseNumbers(content)
     visibleLayer = active
     content.style.setProperty('--reveal', amount + '%')
+    for (const drawing of drawings) drawing.updateLabel(layer, amount)
     content.classList.toggle('split', amount > 0 && amount < 100)
     slider.setAttribute('aria-valuetext', amount + '% ' + layer.toLowerCase())
     content.querySelector('output')!.textContent = amount + '%'
@@ -211,7 +219,7 @@ export function openDissection(dialog: HTMLDialogElement, draft: Settings, run: 
       const next = b.dataset.layer
       if (next === 'Bones' || next === 'Muscles') {
         layer = next
-        for (const draw of drawings) draw(next)
+        for (const drawing of drawings) drawing.draw(next)
       }
       slider.value = next === 'Outside' ? '0' : '100'
       reveal()
