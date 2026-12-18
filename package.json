@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:browser": "playwright test",
-    "build:pages": "tsc --noEmit && vite build"
+    "build:pages": "tsc --noEmit && vite build",
+    "check:coach": "node --import tsx scripts/check-coach.ts"
   },
   "dependencies": {
     "@dimforge/rapier2d-compat": "^0.19.3",

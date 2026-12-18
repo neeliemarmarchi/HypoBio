@@ -1,4 +1,5 @@
 import { challenges, terrainFor, type Animal } from './challenges'
+import { meters } from './measurements'
 import { simulate, testTrait, type Attempt, type Run } from './model'
 import type { Settings, Slot } from './settings'
 
@@ -91,7 +92,7 @@ export function performanceMetric(s: Settings, a: Attempt) {
   const mode = challenges[s.challenge].mode
   if (mode === 'flight' || mode === 'jump') {
     if (a.reason === 'ground' || a.reason === 'time') return a.distance.toFixed(2) + ' m across'
-    return a.height.toFixed(2) + ' m high'
+    return meters(a.height) + ' high'
   }
   // Distinguish a shortfall from the finish time even when rounding is close.
   return a.reached ? a.time.toFixed(2) + ' s' : a.distance.toFixed(2) + ' m'
@@ -143,7 +144,7 @@ export function explainRace(t: TerrainTrial, subject: Slot, percent: number) {
   if (changed.reason === 'time') return name + ' ran out of time.'
   if (pair.mode === 'flight') {
     const where = changed.reached ? 'in' : changed.height > s.target ? 'above' : 'below'
-    return `${name} arrived ${where} the target zone at ${changed.height.toFixed(2)} m.`
+    return `${name} arrived ${where} the target zone at ${meters(changed.height)}.`
   }
   return name + (changed.reached ? ' cleared the far edge.' : ' hit the ledge below the top.')
 }

@@ -1,10 +1,10 @@
+import { meters } from './measurements'
 import { challenges, type RaceAnimal } from './challenges'
 import { frameAt, type Attempt, type Recording } from './model'
 import { model } from './science'
 import type { Slot } from './settings'
 
 const atTree = (a: Attempt) => a.reason === 'target' || a.reason === 'tree'
-const metres = (value: number) => value.toFixed(2) + ' m'
 
 // Use only the recorded attempt. A player can edit the controls before opening this.
 export function careerNote(
@@ -18,7 +18,7 @@ export function careerNote(
   const owner = racer ? (slot === 'first' ? 'Player 1’s' : 'Player 2’s') : 'Your'
   const who = owner + ' ' + animal.short.toLowerCase()
   const a = run.attempts[slot]
-  const travel = metres(Math.min(distance, a.distance))
+  const travel = meters(Math.min(distance, a.distance))
   const time = a.time.toFixed(2) + ' s'
 
   function note(job: string, question: string) {
@@ -33,22 +33,22 @@ export function careerNote(
       const job = 'Wildlife biologist'
       if (!atTree(a))
         return note(job,
-          `${who} traveled ${metres(a.distance)} across a ${gap} m gap. Where would you add a tree to help it cross?`)
+          `${who} traveled ${meters(a.distance)} across a ${gap} m gap. Where would you add a tree to help it cross?`)
       const before = previous?.attempts[slot]
-      if (before && previous?.settings.gap === gap && atTree(before) && metres(before.height) !== metres(a.height)) {
-        const zone = metres(2 * model.targetHalfHeight)
+      if (before && previous?.settings.gap === gap && atTree(before) && meters(before.height) !== meters(a.height)) {
+        const zone = meters(2 * model.targetHalfHeight)
         return note(job,
-          `${who} reached the tree at ${metres(before.height)} and ${metres(a.height)}. Could one landing zone ${zone} tall cover both heights?`)
+          `${who} reached the tree at ${meters(before.height)} and ${meters(a.height)}. Could one landing zone ${zone} tall cover both heights?`)
       }
       return note(job,
-        `${who} reached the tree at ${metres(a.height)}. How high would you put a landing branch to help it cross a road?`)
+        `${who} reached the tree at ${meters(a.height)}. How high would you put a landing branch to help it cross a road?`)
     }
     case 'savanna':
       return note('Biomechanics researcher',
-        `${who} covered ${metres(frameAt(a, 1).x)} in the first second. Did it lead the whole way? Check the slow replay.`)
+        `${who} covered ${meters(frameAt(a, 1).x)} in the first second. Did it lead the whole way? Check the slow replay.`)
     case 'alpine':
       return note('Robotics engineer',
-        `${who} traveled ${metres(a.distance)} in one leap. Before copying that jump for a robot, what would you check about the landing?`)
+        `${who} traveled ${meters(a.distance)} in one leap. Before copying that jump for a robot, what would you check about the landing?`)
     case 'meadow':
       return note('Urban ecologist',
         `${who} covered ${travel} in ${time}. Where would you put a trail camera to catch it coming back?`)

@@ -1,5 +1,7 @@
+import { createBudget, supportedNumbers } from './modelChecks'
 import { coachEvidence, ruleCoach, type Comparison, type Observation } from '../src/evidence'
 import { validPrediction, validSettings } from '../src/settings'
+const spend = createBudget()
 export type CoachEnv = { COACH_API_KEY?: string; COACH_ENDPOINT?: string; COACH_MODEL?: string }
 const numeric = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
@@ -36,10 +38,7 @@ export async function handleCoach(
 ): Promise<Response> {
   if (request.method !== 'POST')
     return new Response('Use POST', { status: 405, headers: { Allow: 'POST' } })
-  if (
-    request.headers.get('origin') &&
-    request.headers.get('origin') !== new URL(request.url).origin
-  )
+  if (request.headers.get('origin') !== new URL(request.url).origin)
     return new Response('Origin mismatch', { status: 403 })
   const raw = await request.text()
   if (raw.length > 9000) return new Response('Run record too large', { status: 413 })
@@ -58,8 +57,10 @@ export async function handleCoach(
         c.previous.settings.challenge !== c.current.settings.challenge))
   )
     return new Response('Invalid run record', { status: 400 })
-  const fallback = (status: string) => Response.json({ mode: 'rule', status, ...ruleCoach(c) })
+  const headers = new Headers({ 'Cache-Control': 'no-store' })
+  const fallback = (status: string) => Response.json({ mode: 'rule', status, ...ruleCoach(c) }, { headers })
   if (!env.COACH_API_KEY) return fallback('No model key configured.')
+  if (!spend(request, headers)) return fallback('Model request limit reached.')
   try {
     const reply = await callModel(
       env.COACH_ENDPOINT || 'https://api.openai.com/v1/chat/completions',
@@ -76,7 +77,7 @@ export async function handleCoach(
             {
               role: 'system',
               content:
-                'You are a grades 6–8 science coach. Use only the supplied simulation records, model assumptions and cited facts. The reached flags are final. Use “Reached in this simulation” or “Missed in this simulation” if labeling a result. Compare the prediction with the measured outcome. Explain the change using at least two specific numbers with units. Use the challenge species names and only active controls. Distinguish observations from assumptions. Age and sex select hypothetical individuals. Never generalize performance by age or sex. If several causes fit, say so. Suggest exactly one condition to change next. Be concise. Return JSON with two strings: explanation (under 110 words) and next (one sentence). Never invent data or make claims about real animal limits.',
+                'You are a grades 6–8 science coach. Use only the supplied simulation records, model assumptions and cited facts. The reached flags are final. Use “Reached in this simulation” or “Missed in this simulation” if labeling a result. Compare the prediction with the measured outcome. Explain the change using at least two specific numbers with units. Use the challenge species names and only active controls. Distinguish observations from assumptions. Age and body mass select hypothetical individuals. Only quote numbers from active settings and observed measurements, rounded once to two decimal places. Suggest a direction of change without inventing a new value. If several causes fit, say so. Suggest exactly one condition to change next. Be concise. Return JSON with two strings: explanation (under 110 words) and next (one sentence). Never invent data or make claims about real animal limits.',
             },
             { role: 'user', content: JSON.stringify(coachEvidence(c)) },
           ],
@@ -94,11 +95,14 @@ export async function handleCoach(
       !answer.next.trim()
     )
       throw Error('Empty explanation')
+    if (answer.explanation.length > 2200 || answer.next.length > 500 ||
+      !supportedNumbers(c, answer.explanation + ' ' + answer.next))
+      return fallback('Could not verify the model reply.')
     return Response.json({
       mode: 'ai',
-      explanation: answer.explanation.slice(0, 2200),
-      next: answer.next.slice(0, 500),
-    })
+      explanation: answer.explanation,
+      next: answer.next,
+    }, { headers })
   } catch {
     return fallback('Model endpoint unavailable.')
   }

@@ -86,7 +86,7 @@ export const reference = {
 export const facts = [
   {
     id: 'glide',
-    text: 'In a New Brunswick forest, northern flying squirrels glided about two metres forward for each metre down. Scientists reported a glide ratio of 1.98.',
+    text: 'In a New Brunswick forest, northern flying squirrels glided about two meters forward for each meter down. Scientists reported a glide ratio of 1.98.',
     source: sources.vernes.title,
     url: sources.vernes.url,
   },
@@ -120,7 +120,7 @@ export function squirrelTraits(size: number, massMultiplier: number) {
   }
 }
 
-// Hypothetical solver parameters. Units are metres, kilograms, seconds and newtons.
+// Hypothetical solver parameters. Units are meters, kilograms, seconds and newtons.
 export const model = {
   dt: 1 / 120,
   maxTime: 8,

@@ -22,7 +22,7 @@ function localCoach(env: CoachEnv): Plugin {
       const origin = req.headers.origin
       const request = new Request('http://' + req.headers.host + '/api/coach', {
         method: req.method,
-        headers: origin ? { origin } : {},
+        headers: origin ? { origin, cookie: req.headers.cookie ?? '' } : {},
         body: req.method === 'POST' ? Buffer.concat(chunks).toString() : undefined,
       })
       const reply = await handleCoach(request, env)
@@ -44,5 +44,7 @@ function localCoach(env: CoachEnv): Plugin {
 }
 export default defineConfig(({ mode }) => ({
   plugins: [localCoach({ ...loadEnv(mode, process.cwd(), 'COACH_'), ...process.env } as CoachEnv)],
+  // Playwright reports can include HTML and Markdown while another test is running.
+  server: { watch: { ignored: ['**/test-results/**', '**/playwright-report/**'] } },
   build: { outDir: 'dist/client', chunkSizeWarningLimit: 2000 },
 }))

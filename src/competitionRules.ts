@@ -1,4 +1,5 @@
 import { challengeIds, challenges, type RaceAnimal, type RaceEvent, type ChallengeId } from './challenges'
+import { meters } from './measurements'
 import type { Attempt, Recording } from './model'
 import { raceSpecies, type FieldNote } from './raceSpecies'
 import { initialSettings, type Slot } from './settings'
@@ -69,6 +70,35 @@ export function raceMeasurement(attempt: Attempt, event: EventKind) {
   if (attempt.reached) return time + ' to reach the goal'
   const distance = attempt.distance.toFixed(2) + ' m across'
   if (event === 'flight' || event === 'jump')
-    return distance + ' · ' + attempt.height.toFixed(2) + ' m final height'
+    return distance + ' · ' + meters(attempt.height) + ' final height'
   return distance + ' in ' + time
+}
+
+// A race compares finish times, unlike a solo experiment where both can win.
+export const racePredictions = {
+  'first-fast': 'Player 1 finishes faster',
+  'second-fast': 'Player 2 finishes faster',
+  'first-only': 'Only Player 1 reaches the goal',
+  'second-only': 'Only Player 2 reaches the goal',
+  tie: 'Both finish at the same time',
+  'no-finish': 'Neither reaches the goal',
+}
+
+export function raceVerdict(run: Recording, prediction: string) {
+  const result = raceOutcome(run)
+  const both = run.attempts.first.reached && run.attempts.second.reached
+  const answer = result === 'first' || result === 'second'
+    ? (`${result}-${both ? 'fast' : 'only'}` as const) : result
+  return prediction === answer ? 'Your prediction and reason matched.' :
+    'Check your prediction. ' + racePredictions[answer] + '.'
+}
+
+export function comebackCoach(before: Recording, after: Recording, slot: Slot, event: EventKind) {
+  const a = before.attempts[slot], b = after.attempts[slot]
+  const compare = `Before, ${raceMeasurement(a, event)}. Now, ${raceMeasurement(b, event)}.`
+  const observation = a.reached && b.reached
+    ? b.time < a.time ? 'You cut your time.' : b.time > a.time ? 'The finish took longer.' : 'The time stayed the same.'
+    : a.reached !== b.reached ? b.reached ? 'You reached a goal you missed before.' : 'This time you missed the goal.'
+    : 'Both attempts fell short.'
+  return `${observation} ${compare} Only your setting changed. Would it help on another terrain? Try the same two settings there.`
 }

@@ -5,10 +5,10 @@ import { setupComeback, type RaceSetup } from './comeback'
 import { rewards } from './raceSpecies'
 import { assetUrl } from './assets'
 import { careerNote } from './careers'
-import { ageProfiles, challenges, sexProfiles, terrainFor, type RaceAnimal } from './challenges'
+import { ageProfiles, challenges, massLabels, terrainFor, type RaceAnimal } from './challenges'
 import { burstConfetti } from './confetti'
 import {
-  drawCourse, eventNames, events, raceMeasurement, raceOutcome,
+  drawCourse, eventNames, events, raceMeasurement, raceOutcome, racePredictions, raceVerdict, comebackCoach,
   techniqueFor, type Competitor, type EventKind,
 } from './competitionRules'
 import { outcome } from './evidence'
@@ -24,7 +24,7 @@ const icon = (shape: typeof Trophy) => {
 const playerNames = { first: 'Player 1', second: 'Player 2' }
 const ageOptions = Object.entries(ageProfiles).map(([value, { label }]) =>
   `<option value="${value}" ${value === 'adult' ? 'selected' : ''}>${label}</option>`).join('')
-const sexOptions = Object.entries(sexProfiles).map(([value, label]) =>
+const massOptions = (animal: RaceAnimal) => Object.entries(massLabels(animal)).map(([value, label]) =>
   `<option value="${value}">${label}</option>`).join('')
 const choose = (animal: RaceAnimal) => `<option value="${animal.id}">${animal.name}</option>`
 const playerHeader = (slot: Slot) =>
@@ -58,6 +58,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       <div class="race-draft-grid">
         ${slots.map((slot) => `<fieldset class="race-card">
           ${playerHeader(slot)}
+          <div class="portrait-grid" id="race-gallery-${slot}"></div>
           <select id="race-pick-${slot}" aria-label="${playerNames[slot]} animal">
             <option value="">Choose an animal</option>
           </select>
@@ -97,6 +98,13 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
           <h2 id="race-tune-title">Tune your animals</h2>
           <p id="race-hint"></p>
           <div id="race-players"></div>
+          <label class="race-forecast">Who will win, and why?
+            <select id="race-forecast" required>
+              <option value="">Choose your prediction</option>
+              ${Object.entries(racePredictions).map(([value, text]) =>
+                `<option value="${value}">${text}</option>`).join('')}
+            </select>
+          </label>
           <div class="race-buttons">
             <button type="button" class="primary" id="race-start">Start race</button>
             <p id="race-note" role="status"></p>
@@ -125,6 +133,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
           <h2 id="race-result-title" tabindex="-1"></h2>
           <p id="race-result-reason" aria-live="polite"></p>
           <div class="race-result-grid" id="race-result-cards"></div>
+          <p id="race-feedback"></p>
           <div id="race-unlock" hidden></div>
           <button type="button" class="quiet-button" id="race-adjust" hidden>Adjust settings</button>
           <div id="race-actions" hidden>
@@ -153,6 +162,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     first: get<HTMLSelectElement>('race-pick-first'),
     second: get<HTMLSelectElement>('race-pick-second'),
   }
+  const forecast = get<HTMLSelectElement>('race-forecast')
   const draw = get<HTMLButtonElement>('race-draw')
   const start = get<HTMLButtonElement>('race-start')
   const replay = get<HTMLButtonElement>('race-replay')
@@ -229,6 +239,27 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     </div>`
   }
 
+  function gallery(slot: Slot, choices: Competitor[]) {
+    const grid = get('race-gallery-' + slot)
+    if (grid.dataset.ids !== choices.map(x => x.animal.id).join(',')) {
+      grid.dataset.ids = choices.map(x => x.animal.id).join(',')
+      grid.innerHTML = choices.map(({ animal, event }) =>
+        `<button type="button" data-animal="${animal.id}" title="${eventNames[event]}">
+          <img loading="lazy" src="${assetUrl(animal.id + '.webp')}" alt="">
+          ${animal.name}</button>`).join('')
+      grid.onclick = e => {
+        const button = (e.target as HTMLElement).closest('button')
+        if (!button) return
+        picks[slot].value = button.dataset.animal!
+        refreshDraft()
+      }
+      if (!choices.length) grid.textContent = 'Pick Player 1’s animal to see rivals.'
+    }
+    for (const card of Array.from(grid.querySelectorAll('button'))) {
+      card.setAttribute('aria-pressed', String(card.dataset.animal === picks[slot].value))
+    }
+  }
+
   function refreshDraft() {
     const first = selected('first')
     const oldSecond = picks.second.value
@@ -237,6 +268,8 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       eligible.map(({ animal }) => choose(animal)).join('')
     if (eligible.some(({ animal }) => animal.id === oldSecond)) picks.second.value = oldSecond
     picks.second.disabled = !first
+    gallery('first', roster)
+    gallery('second', eligible)
     draw.disabled = !first || !selected('second')
     get('race-pick-hint').textContent = first
       ? eventNames[first.event] + ' · ' + (draw.disabled ? 'Choose Player 2’s animal.' : 'Both players race on the same terrain.')
@@ -286,7 +319,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       </div>
       <div class="race-selects">
         <label for="${id}-age">Age<select id="${id}-age">${ageOptions}</select></label>
-        <label for="${id}-sex">Body profile<select id="${id}-sex">${sexOptions}</select></label>
+        <label for="${id}-sex">Body mass<select id="${id}-sex">${massOptions(animals[slot])}</select></label>
       </div>
       <div class="range-head">
         <label for="${id}-technique">${label}</label>
@@ -300,7 +333,8 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
 
   function setBusy(value: boolean) {
     busy = value
-    start.disabled = value || !!challenger
+    forecast.disabled = value || !!challenger
+    start.disabled = value || !!challenger || !forecast.value
     practice.disabled = value
     next.disabled = comeback.disabled = get<HTMLButtonElement>('race-adjust').disabled = value
     redraft.disabled = value
@@ -356,6 +390,9 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       <span>${raceMeasurement(run.attempts[slot], event)}</span>
       ${change && slot === challenger && previous
         ? `<small>Before · ${raceMeasurement(previous.attempts[slot], event)}</small>` : ''}</div>`).join('')
+    get('race-feedback').textContent = change && challenger && previous
+      ? 'Science coach · ' + comebackCoach(previous, run, challenger, event)
+      : raceVerdict(run, forecast.value)
     const focus = winner ?? 'first'
     get('race-career').innerHTML = careerNote(run, previous, { slot: focus, animal: animals[focus] })
     results.hidden = false
@@ -431,6 +468,7 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
     const terrain = terrainFor(settings)
     const course = challenges[settings.challenge]
     const background = `url('${assetUrl(settings.challenge + '.webp')}')`
+    forecast.value = ''
     field = settings
     last = previous = null
     challenger = null
@@ -523,7 +561,9 @@ export function mountCompetition(root: HTMLElement, back: () => void, celebrate:
       setBusy(false)
     }
   }
+  forecast.addEventListener('change', () => { start.disabled = busy || !!challenger || !forecast.value })
   start.addEventListener('click', () => {
+    if (!forecast.value) return
     void runRace({
       settings: readSettings(),
       lineup: {

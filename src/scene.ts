@@ -1,3 +1,4 @@
+import { zoneRange } from './measurements'
 import { assetUrl } from './assets'
 import { roundedBox } from './canvas'
 import { frameAt, type Frame, type Recording } from './model'
@@ -481,13 +482,6 @@ export class Arena {
       '#d6f29e',
       1,
     )
-    this.label(
-      'TARGET · ' + Number(s.target.toFixed(2)) + ' m',
-      target.x + 6,
-      target.y - zoneHeight - 24,
-      'center',
-      '#deff9f',
-    )
     const trace = (r: Recording, kind: Slot, t: number, prior: boolean) => {
       const f = r.attempts[kind],
         stop = frameAt(f, t)
@@ -530,6 +524,13 @@ export class Arena {
         this.arrow(at, f.forces.drag, weight, '#9fdcfc')
       }
     }
+    this.label(
+      'ZONE · ' + zoneRange(s.target),
+      target.x + 6,
+      Math.max(run && w < 580 ? 46 : 14, target.y - zoneHeight - (run ? 44 : 24)),
+      'center',
+      '#deff9f',
+    )
     this.label(
       'LAUNCH · ' + launchHeight(s).toFixed(1) + ' m',
       launch.x - 5,

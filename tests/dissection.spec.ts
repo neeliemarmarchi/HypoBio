@@ -59,7 +59,7 @@ test('inspect a recorded flight and test either animal without changing the reco
   await expect(page.locator('#progress-count')).toHaveText('1/6')
   await page.locator('#target').press('End')
   await open.click()
-  await expect(dialog).toContainText('centered at 4 m')
+  await expect(dialog).toContainText('centered at 4.25 m')
   await page.keyboard.press('Escape')
   await page.reload()
   await expect(page.locator('#arena-status')).toContainText('Run 1 complete')

@@ -5,5 +5,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["node","vite/client"],
     "allowImportingTsExtensions": true, "resolveJsonModule": true
   },
-  "include": ["src","server","tests","*.ts"]
+  "include": ["src","server","scripts","tests","*.ts"]
 }

@@ -1,10 +1,12 @@
+import { challengeHash, sharedSettings } from '../src/share'
+import { reflection } from '../src/reflection'
 import { before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializePhysics, simulate } from '../src/model'
 import { initialSettings, slots } from '../src/settings'
-import { challenges, challengeIds, profile, terrainFor, challengeFacts } from '../src/challenges'
+import { challenges, challengeIds, massLabels, profile, terrainFor, challengeFacts } from '../src/challenges'
 import { summarize, ruleCoach, coachEvidence, observedWinner } from '../src/evidence'
-import { emptyJournal, record, readJournal } from '../src/progress'
+import { emptyJournal, record, recordCheck, readJournal } from '../src/progress'
 import { handleCoach } from '../server/coach'
 before(initializePhysics)
 test('six distinct experiments have twelve species, cited field notes and three working terrains each', () => {
@@ -60,7 +62,7 @@ test('changing one individual changes its motion independently of the other anim
 })
 test('new coach records are accepted, use the right pair and reject cross-challenge comparisons', async () => {
   const request = (data: unknown) =>
-    new Request('https://example.test/api/coach', { method: 'POST', body: JSON.stringify(data) })
+    new Request('https://example.test/api/coach', { method: 'POST', headers: { origin: 'https://example.test' }, body: JSON.stringify(data) })
   for (const id of challengeIds) {
     const s = initialSettings(id)
     const previous = summarize(simulate(s, 'both')),
@@ -102,4 +104,39 @@ test('progress retains two records per pair, counts correct predictions and reco
   const repaired = readJournal(JSON.stringify(j))
   assert.equal(repaired.river.runs, 0)
   assert.equal(repaired.forest.runs, 3)
+})
+
+test('share links round-trip active settings only and reject out-of-range or malformed fields', () => {
+  for (const id of challengeIds) {
+    const s = initialSettings(id)
+    s.firstSex = 'male'
+    s.secondAge = 'older'
+    s.terrain = 2
+    assert.deepEqual(sharedSettings(challengeHash(s)), s)
+    assert.equal(sharedSettings(challengeHash(s) + ',0'), null)
+    assert.equal(sharedSettings(challengeHash(s).replace('older','constructor')), null)
+    assert.equal(sharedSettings(challengeHash({ ...s, terrain: -1 })), null)
+  }
+  assert.equal(sharedSettings('#constructor?v1=1'), null)
+  assert.equal(sharedSettings(challengeHash({ ...initialSettings('forest'), target: 4.01 })), null)
+})
+
+test('mass labels follow actual mass and never call an above-reference squirrel lighter', () => {
+  assert.equal(massLabels(challenges.forest.first).male, '2% heavier')
+  assert.equal(massLabels(challenges.forest.second).male, 'Lighter')
+  assert.equal(massLabels(challenges.savanna.first).male, 'Heavier')
+})
+
+test('reflections include all changes and first tries count once, including after restore', () => {
+  const entry = emptyJournal()
+  const previous = summarize(simulate(initialSettings('forest'), 'both'))
+  const run = simulate({ ...previous.settings, firstSex: 'male', wind: 2 }, 'both')
+  const task = reflection({ current: summarize(run), previous })
+  assert.equal(task.change, 'Wind + Squirrel body mass')
+  assert.ok(task.changeOptions.includes(task.change))
+  record(entry, run)
+  recordCheck(entry.forest, false)
+  const resumed = readJournal(JSON.stringify(entry))
+  recordCheck(resumed.forest, true)
+  assert.deepEqual(resumed.forest.checks, {tried: 1, correct: 0, lastRun: 1})
 })

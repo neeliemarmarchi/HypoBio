@@ -42,7 +42,7 @@ const ground = (firm: string, soft: string): Terrain[] => [
   { name: 'Uphill trail', effect: 'Both animals climb a 10° slope against gravity.', value: 10 },
 ]
 // New numerical presets are teaching examples, not population measurements.
-// The age and sex selectors choose individuals. Only their physical traits enter the solver.
+// The age and mass selectors choose individuals. Only their physical traits enter the solver.
 export const challenges: Record<ChallengeId, Challenge> = {
   forest: {
     title: 'Forest flight',
@@ -292,7 +292,23 @@ export const ageProfiles = {
   adult: { label: 'Adult', length: 1, effort: 1 },
   older: { label: 'Older adult', length: 1, effort: 0.84 },
 }
-export const sexProfiles = { reference: 'Reference', female: 'Female', male: 'Male' }
+// Preserve legacy save keys. The lighter example varies by species, and both
+// alternate squirrels are heavier than the 92.7 g reference.
+export const sexProfiles = { reference: true, female: true, male: true }
+export function massLabels(animal: RaceAnimal) {
+  const option = (mass: number, other: number) => {
+    const heavier = mass > animal.referenceKg
+    const sameSide = heavier === (other > animal.referenceKg)
+    const delta = Math.round(100 * Math.abs(mass / animal.referenceKg - 1))
+    if (sameSide) return delta + (heavier ? '% heavier' : '% lighter')
+    return heavier ? 'Heavier' : 'Lighter'
+  }
+  return {
+    reference: 'Reference',
+    female: option(animal.femaleKg, animal.maleKg),
+    male: option(animal.maleKg, animal.femaleKg),
+  }
+}
 export function profile(s: Settings, k: Slot, animal: RaceAnimal = challenges[s.challenge][k]) {
   const age = ageProfiles[s[`${k}Age`]],
     sex = s[`${k}Sex`]
@@ -314,7 +330,7 @@ export function challengeFacts(id: ChallengeId): readonly Fact[] {
   return [first, second].map((a) => fieldFacts[a.id as keyof typeof fieldFacts])
 }
 export const profileAssumptions = [
-  'Sex selects a hypothetical individual mass for that species. Reference uses a neutral starting mass. Differences between individuals do not establish a rule about either sex.',
+  'Body mass presets show hypothetical animals. Reference uses the starting mass. A different mass also changes body size and, for the squirrel, membrane area.',
   'A juvenile is modeled at 85% of adult length and 72% of adult effort. An older adult has 84% effort. These are hypothetical classroom examples, not measured age effects.',
   'Mass scales with length cubed and surface area with length squared. The two animals share terrain and goal.',
 ]

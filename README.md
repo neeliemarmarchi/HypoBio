@@ -10,11 +10,31 @@ Predict how animals will move across six landscapes. Race with 18 animals and un
 
 *Ravine leap with an 8.5 m gap, the Higher ledge terrain, and a 38° takeoff angle. Both animals miss in this simulation.*
 
+## Try the 25 cm challenge
+
+1. In **Forest flight**, predict who will reach the zone at **4.25 m**. Run the experiment and read the lower edge and the squirrel’s height.
+2. Choose **Raise to 4.50 m**. Make a fresh prediction and run again. What happened to the squirrel’s path? Which edge moved?
+3. Select **Why did this happen?** Choose what changed and which measurement supports your answer. Compare your explanation with the science coach’s hint.
+4. **Copy challenge link** shares the solo settings. It leaves your prediction, results and progress out of the link.
+
+The [science coach](src/evidence.ts) is a rule-based expert system. It reads the simulation’s score and measurements after the run. Its decision tree for comparing experiments is shown below.
+
+```mermaid
+flowchart TD
+    A{Earlier run in this comparison?} -->|No| B[Explain how this event works]
+    A -->|Yes| C{How many controls changed?}
+    C -->|None| D[Explain why the paths repeat]
+    C -->|One| E[Connect that control to the measurements]
+    C -->|Several| F[Ask the player to isolate one change]
+```
+
+A separate rule picks a next test. A squirrel that reached the zone can try the next target one click higher. After a miss at the tree, the coach can suggest the closest available setting to the arrival height. The game checks contact with a small circle around each animal, so a center just outside the band can still score.
+
 ## Learning in action
 
 | Predict and test | Connect anatomy to performance |
 | --- | --- |
-| <img src="screenshots/01-choose-a-prediction.png" alt="The player predicts Bat only and sets the target height to 4.50 metres." width="230"> | <img src="screenshots/04-inspect-anatomy.png" alt="The Bones view labels the squirrel's gliding membrane and the bat's wing fingers." width="420"> |
+| <img src="screenshots/01-choose-a-prediction.png" alt="The player predicts Bat only and sets the target height to 4.50 meters." width="230"> | <img src="screenshots/04-inspect-anatomy.png" alt="The Bones view labels the squirrel's gliding membrane and the bat's wing fingers." width="420"> |
 | Pick an outcome and change one setting. | Explore how body structures help animals glide or fly. |
 
 [See all six forest experiment screenshots](screenshots/README.md) · [Get the running jaguar icon](public/jaguar-run.svg) · [Get the HypoBio logo](branding/hypobio-logo.png)
@@ -25,8 +45,8 @@ Play on one screen. **Win three races to become champion.** Each win fills one p
 
 1. Pick two animals. Player 1 chooses the event by picking first. Player 2 can choose any eligible animal, including the same species.
 2. Select **Draw a terrain**. Both players get the same course. Easy, Moderate and Hard are equally likely. Skip the shuffle or use reduced motion for an instant reveal.
-3. Choose an age, body profile and technique for each animal. These settings are hypothetical. Select **Start race**. The first animal to reach the goal wins. Ties and two misses earn no point.
-4. Choose **Next round**, or let the losing player **Try a comeback**. Change one setting and compare the results with the original paths. Practice and slow replay leave the score alone.
+3. Choose an age, body mass and technique for each animal. These settings are hypothetical. Predict the winner and reason, then select **Start race**. The first animal to reach the goal wins. Ties and two misses earn no point.
+4. Choose **Next round**, or let the losing player **Try a comeback**. Change one setting and compare the results with the original paths. The coach compares that player’s two attempts. Practice and slow replay leave the score alone.
 
 **Try it on short grass.** At 100% effort, the hirola finishes 25 m in 2.95 s and Grévy’s zebra takes 3.08 s. In the comeback, change only the zebra’s effort to 120%. Its time drops to 2.81 s. What stayed the same?
 
@@ -76,7 +96,7 @@ Use **Color palette** beside the speaker to switch between green and black, blue
 
 Use the speaker beside **Progress** to mute or enable the button pops and quiet two-note chime. [sound.ts](src/sound.ts) creates both locally using Web Audio. The browser remembers your choice. A new correct prediction earns a brief [confetti burst](src/confetti.ts) beside the message. Reduced motion keeps the checkmark without the animation. Replays and saved results skip both effects.
 
-For AI coaching, copy `.env.example` to `.env`, set `COACH_API_KEY`, and restart Vite. `COACH_ENDPOINT` is the full URL of a Chat Completions-compatible endpoint that accepts JSON responses. `COACH_MODEL` selects the model. The server sends predictions, settings, numerical outcomes, assumptions and cited facts. Only explanatory text returns to the coach panel. A missing key, timeout or invalid response selects the labeled rule-based explanation.
+**Private model experiment.** The public game uses the local rules. For a separate development test, copy `.env.example` to `.env`, set `VITE_COACH_MODE=model` and a server-side `COACH_API_KEY`, and restart Vite. `COACH_ENDPOINT` is the full URL of a Chat Completions-compatible endpoint that accepts JSON responses. `COACH_MODEL` selects the model. The server sends predictions, settings, numerical outcomes, assumptions and cited facts. Only explanatory text returns to the coach panel. The handler requires a matching Origin and falls back to the local rules for a missing key, timeout, malformed response or unsupported numeric literal. This check cannot verify units or reasoning. In a one-hour window, a running worker limits model calls to 10 per session cookie and 300 overall. These are local counters. Multiple instances, restarts and new sessions can change the effective limit. Use server-side authentication and a shared spending limit before any public model trial.
 
 ## Explore the six challenges
 
@@ -91,9 +111,9 @@ Choose a landscape at the top of the page. The game uses five regions, with the 
 | Oceania | Outback bound | Red kangaroo and emu | Change hard earth to sand or a slope. |
 | Americas · South | River crossing | Jaguar and capybara | Swim in still water, upstream or downstream. |
 
-**Animal profiles** lets you select an age and sex independently for each animal. Reference selects the baseline mass. Female and male select two example individuals with different masses. Juveniles use 85% of adult length and 72% effort. Older adults use 84% effort. These are hypothetical presets. The model applies physical traits to motion. A result cannot establish which sex or age group performs better in nature.
+**Animal profiles** lets you select age and body mass independently for each animal. Reference selects its starting mass. Other presets are labeled relative to that value. Both alternate squirrels are heavier. Preset mass changes body size as well. For a test with the same membrane area, use the advanced squirrel mass multiplier. Juveniles use 85% of adult length and 72% effort. Older adults use 84% effort. These are hypothetical examples.
 
-**Progress** counts completed challenges, runs and correct predictions for this browser. Replays and unfinished attempts do not count. Each pair retains its two most recent settings, predictions and outcomes in local storage. The solver reconstructs these paths when you revisit a challenge. Resetting the controls preserves your record. If local storage is unavailable, progress lasts for the current visit.
+**Progress** counts completed challenges, runs and correct predictions for this browser. Replays and unfinished attempts do not count. Each pair retains its two most recent settings, predictions and outcomes in local storage. The solver reconstructs these paths when you revisit a challenge. Progress also counts first attempts at the explanation questions once per run. Opening the same question again leaves those totals unchanged. Resetting the controls preserves your record. **Clear my data** asks you to confirm before erasing the journal, race scores, unlocks, palette and sound preferences in this browser and restarting the game. If local storage is unavailable, progress lasts for the current visit.
 
 [Challenge data](src/challenges.ts) contains the hypothetical individual masses, terrain effects and movement parameters. [Field notes](src/fieldFacts.ts) cite each animal fact and appear in the Field guide. On timed courses Rapier applies a forward push and speed-dependent resistance along the trail or river. Ground or water supports the animal. Hills add a backward gravity component. A swim uses speed relative to the current. A leap uses a fixed launch angle and takeoff speed followed by gravity. The body must clear the far lip within three seconds. Lanes are separated visually for comparison, and half-second dots show changes in pace.
 
@@ -126,8 +146,8 @@ The [terrain comparison](src/terrainLab.ts) repeats the last run on three surfac
 - [model.ts](src/model.ts) runs two independent Rapier worlds with the same conditions at **120 fixed steps per second**. Both animals launch horizontally. The first recorded overlap with the target, tree or ground ends a flight. Target contact takes priority where the target meets the trunk. Flights time out after 8 s.
 - The squirrel receives lift perpendicular to its air-relative velocity and drag against it. Both scale with airspeed squared and deployed area. The bat steers toward the target with powered lift and forward thrust, limited to 16 m/s² of combined wing acceleration and a requested climb speed of 2.3 m/s. These aerodynamic coefficients and controller limits are hypothetical.
 - [science.ts](src/science.ts) keeps the evidence, assumptions and numerical model constants together. At size factor `s` and mass multiplier `m`, squirrel mass is `0.0927 × s³ × m` kg and estimated membrane area is `0.0154 × s²` m². This assumes constant density and unchanged proportions before applying the independent mass adjustment.
-- The baseline combines measurements from several studies. In the 12 m, still-air trial, the modeled squirrel travels **1.978 m forward per metre lost**, close to the field benchmark of **1.98**. This checks one whole-flight ratio. Individual flights and animals vary. [Vernes (2001)](https://doi.org/10.1644/1545-1542(2001)082%3C1026%3AGPOTNF%3E2.0.CO%3B2)
-- [scene.ts](src/scene.ts) projects metres to pixels using the same scale on both axes. It draws each recorded position and force, including during quarter-speed replay. The illustrations are enlarged for visibility. [evidence.ts](src/evidence.ts) compares the numerical records. [coach.ts](server/coach.ts) handles the model request.
+- The baseline combines measurements from several studies. In the 12 m, still-air trial, the modeled squirrel travels **1.978 m forward per meter lost**, close to the field benchmark of **1.98**. This checks one whole-flight ratio. Individual flights and animals vary. [Vernes (2001)](https://doi.org/10.1644/1545-1542(2001)082%3C1026%3AGPOTNF%3E2.0.CO%3B2)
+- [scene.ts](src/scene.ts) projects meters to pixels using the same scale on both axes. It draws each recorded position and force, including during quarter-speed replay. The illustrations are enlarged for visibility. [evidence.ts](src/evidence.ts) compares the numerical records. [coach.ts](server/coach.ts) handles the model request.
 
 The Field guide cites each measurement beside its value. The reference mass, launch-speed measurements and effective wing-area estimate come from [Bahlman et al.](https://doi.org/10.1098/rsif.2012.0794). The representative 15 g bat uses the midpoint of the reported adult means. [Chiu et al.](https://doi.org/10.1242/jeb.044818) The wing anatomy and powered-flight description follow the [National Park Service](https://www.nps.gov/subjects/bats/how-bats-fly.htm). The solver applies fresh forces each step as described in the [Rapier guide](https://rapier.rs/docs/user_guides/javascript/rigid_body_forces_and_impulses/).
 
@@ -135,16 +155,20 @@ The Field guide cites each measurement beside its value. The reference mass, lau
 
 | Time | Action |
 | --- | --- |
-| 0–10 s | Leave the target at 4 m. Predict **Both animals** and run. |
-| 10–25 s | Read both results. The squirrel finishes around 3.7 m, within the 1.1 m tall target zone. |
-| 25–40 s | Move only target height to **8 m**. Predict **Bat only** and run again. Follow the faint first paths. The squirrel repeats its glide and misses the raised target. |
-| 40–50 s | Turn on **Force arrows** and choose **Slow replay**. Watch how the bat steers toward the higher zone. |
-| 50–60 s | Select **Why did this happen?** Compare the two recorded heights, then try the coach’s one-condition follow-up. |
+| 0–10 s | Predict **Both animals** at 4.25 m in Forest flight and run. |
+| 10–25 s | The squirrel arrives at 3.75 m, about 5 cm above the lower edge at 3.70 m. Both score. |
+| 25–40 s | Raise the target to **4.50 m**. Predict **Bat only**. Run again and compare the traces. |
+| 40–50 s | Open **Why did this happen?** Select **Target height** and compare the squirrel’s 3.75 m arrival with the new 3.95 m lower edge. |
+| 50–60 s | Read the hint. The squirrel now misses by about 20 cm. Try the suggested 3.75 m target. |
 
 **Terrain demo.** Open Ravine leap and set the width to 8.5 m. Predict and run on bare rock. Change only the terrain to Higher ledge. The snow leopard follows the same path but misses the higher edge. Open Progress to see the two outcomes.
 
 ## Verify or extend
 
+Run `npm run check:coach` to reproduce [the 90 trials](docs/forest-trials.csv) from the [verification script](scripts/check-coach.ts). It sweeps 45 target centers from 1 to 12 m at 0.25 m intervals, with the same 12 m gap, no wind, 5.4 m/s launch and both reference adults. The second sweep changes only the squirrel mass multiplier to 1.5. Each sweep checks 90 displayed heights and corresponding outcomes against the solver, and compares every squirrel frame to the 4.25 m flight. These are software checks, not classroom results.
+
+At the 3 m target, the [earlier coach](https://github.com/neeliemarmarchi/HypoBio/blob/26b4ac2/src/evidence.ts) took the bat’s 3.05037 m height to 3.05 and then 3.0 m. Direct rounding to tenths would have given 3.1 m. The current display rounds once to hundredths and shows 3.05 m. Use `npm run check:coach -- --write` only to refresh the checked-in file after reviewing an intentional change.
+
 Run `npm test` for calibration, repeatability, scaling, replay sampling, terrain, profiles, progress, endpoint payload and fallback checks. Run `npx playwright install chromium` once, then `npm run test:browser` for keyboard, all six challenges, saved progress and 360 px browser tests. An installed Chrome can be used with `PW_CHANNEL=chrome npm run test:browser`. The model endpoint integration test uses a deterministic test double.
 
-Build with `npm run build` and serve the production client and coach locally with `npm run preview`. The build also emits the self-contained Sites Worker at `dist/server/index.js`. Set the same coach variables in the hosting environment to enable AI there. To tune a classroom experiment, start with the initial settings and slider ranges in [settings.ts](src/settings.ts).
+Build with `npm run build` and serve the production client and coach locally with `npm run preview`. The build also emits the self-contained Sites Worker at `dist/server/index.js`. The optional private hosting configuration is copied only when present. To tune a classroom experiment, start with the initial settings and slider ranges in [settings.ts](src/settings.ts).

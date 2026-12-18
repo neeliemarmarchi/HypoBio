@@ -1,6 +1,6 @@
 // Package the Vite client and the same coach handler into a self-contained Sites Worker.
 import { build } from 'esbuild'
-import { readdir, readFile, mkdir, copyFile } from 'node:fs/promises'
+import { readdir, readFile, mkdir, copyFile, stat } from 'node:fs/promises'
 import { extname, join, relative } from 'node:path'
 import { gzipSync } from 'node:zlib'
 const root = 'dist/client'
@@ -58,5 +58,11 @@ await build({
   platform: 'browser',
   outfile: 'dist/server/index.js',
 })
-await mkdir('dist/.openai', { recursive: true })
-await copyFile('.openai/hosting.json', 'dist/.openai/hosting.json')
+// A public checkout does not include the private Sites configuration.
+if (await stat('.openai/hosting.json').catch((error) => {
+  if (error.code !== 'ENOENT') throw error
+  return null
+})) {
+  await mkdir('dist/.openai', { recursive: true })
+  await copyFile('.openai/hosting.json', 'dist/.openai/hosting.json')
+}

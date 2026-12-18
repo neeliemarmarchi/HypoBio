@@ -25,6 +25,7 @@ jobs:
         id: pages
       - run: npm ci
       - run: npm test
+      - run: npm run check:coach
       - run: npm run build:pages -- --base "$PAGES_BASE/"
         env:
           VITE_COACH_MODE: rule

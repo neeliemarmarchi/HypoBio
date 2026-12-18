@@ -1,3 +1,4 @@
+import { meters, flightReading, zoneRange } from './measurements'
 import type { Run, Attempt } from './model'
 import { assumptions, model } from './science'
 import {
@@ -10,7 +11,7 @@ import {
   profileAssumptions,
   questionFor,
   terrainFor,
-  sexProfiles,
+  massLabels,
   ageProfiles,
 } from './challenges'
 import {
@@ -25,17 +26,9 @@ import {
   type RangeKey,
 } from './settings'
 
-const round = (n: number) => Number(n.toFixed(3))
 function summarizeAttempt(f: Attempt) {
-  return {
-    reached: f.reached,
-    reason: f.reason,
-    time: round(f.time),
-    distance: round(f.distance),
-    height: round(f.height),
-    peak: round(f.peak),
-    glideRatio: f.glideRatio === null ? null : round(f.glideRatio),
-  }
+  const { reached, reason, time, distance, height, peak, glideRatio } = f
+  return { reached, reason, time, distance, height, peak, glideRatio }
 }
 export function summarize(run: Run) {
   return {
@@ -79,7 +72,8 @@ export function nextExperiment(o: Observation) {
   }
   if (o.first.reason === 'ground' && s.gap > 6)
     return `Shorten only the gap to ${Math.max(6, s.gap - 2)} m. Does the squirrel reach the next tree?`
-  return `${s.target <= 10 ? 'Raise' : 'Lower'} only the target to ${s.target <= 10 ? s.target + 2 : s.target - 2} m. Which result changes?`
+  const raise = s.target < 12
+  return `${raise ? 'Raise' : 'Lower'} only the target one click to ${meters(s.target + (raise ? 0.25 : -0.25))}. Which result changes?`
 }
 export function relevantFact(o: Observation) {
   const s = o.settings,
@@ -94,17 +88,17 @@ function report(o: Observation, k: Slot) {
   const s = o.settings,
     pair = challenges[s.challenge],
     a = o[k]
-  if (pair.mode === 'flight')
-    return a.reason === 'ground'
-      ? `hit the ground after ${a.distance.toFixed(1)} m`
-      : `finished at ${a.height.toFixed(1)} m high`
+  if (pair.mode === 'flight') {
+    const result = a.reached ? 'reached the zone' : 'missed the zone'
+    return `${result} (${flightReading(a, s.target)})`
+  }
   if (pair.mode === 'jump')
-    return a.reason === 'ground'
-      ? `landed short after ${a.distance.toFixed(1)} m`
-      : `crossed the edge at ${a.height.toFixed(1)} m high`
+    return a.reason === 'ground' || a.reason === 'time'
+      ? `fell short after ${meters(a.distance)}`
+      : `${a.reached ? 'cleared' : 'missed'} the edge at ${meters(a.height)} high`
   return a.reached
     ? `reached the finish in ${a.time.toFixed(2)} s`
-    : `covered ${a.distance.toFixed(1)} m in ${a.time.toFixed(2)} s`
+    : `covered ${meters(a.distance)} in ${a.time.toFixed(2)} s`
 }
 function explanationOfChange(p: Observation, c: Observation) {
   const s = c.settings,
@@ -122,10 +116,10 @@ function explanationOfChange(p: Observation, c: Observation) {
     const k = key.startsWith('first') ? 'first' : 'second'
     const age = key === 'firstAge' || key === 'secondAge'
     const name = (v: Settings) =>
-      age ? ageProfiles[v[`${k}Age`]].label : sexProfiles[v[`${k}Sex`]]
+      age ? ageProfiles[v[`${k}Age`]].label : massLabels(pair[k])[v[`${k}Sex`]]
     const measure = (v: Settings) =>
       `${formatMass(profile(v, k).massKg)} at ${Math.round(profile(v, k).effort * 100)}% effort`
-    return `You changed the ${pair[k].short.toLowerCase()} from ${name(before)} (${measure(before)}) to ${name(s)} (${measure(s)}). It previously ${report(p, k)}. These are hypothetical individual traits. ${age ? 'Size and effort affect motion.' : 'Changing mass changes how the same push accelerates a body. Sex alone cannot tell us which animal will win.'}`
+    return `You changed the ${pair[k].short.toLowerCase()} from ${name(before)} (${measure(before)}) to ${name(s)} (${measure(s)}). It previously ${report(p, k)}. These are hypothetical individual traits. ${age ? 'Size and effort affect motion.' : 'The body mass preset also changes size.'}`
   }
   const mechanisms: Record<RangeKey, string> = {
     target:
@@ -142,7 +136,8 @@ function explanationOfChange(p: Observation, c: Observation) {
     angle: 'Tilting up trades forward speed for more time in the air.',
     seconds: 'The timer controls how long the animals can keep moving.',
   }
-  return `You changed ${labelFor(s.challenge, key).toLowerCase()} from ${before[key]} to ${s[key]} ${settingInfo[key].unit}. The ${pair.first.short.toLowerCase()} previously ${report(p, 'first')}. ${mechanisms[key]}`
+  const value = (v: Settings) => key === 'target' ? v.target.toFixed(2) : v[key]
+  return `You changed ${labelFor(s.challenge, key).toLowerCase()} from ${value(before)} to ${value(s)} ${settingInfo[key].unit}. The ${pair.first.short.toLowerCase()} previously ${report(p, 'first')}. ${mechanisms[key]}`
 }
 export function ruleCoach({ current: c, previous: p }: Comparison) {
   const s = c.settings,
@@ -150,9 +145,9 @@ export function ruleCoach({ current: c, previous: p }: Comparison) {
     names = predictionNames(s.challenge)
   const goal =
     pair.mode === 'flight'
-      ? `The target was centered at ${s.target} m.`
+      ? `Target zone ${zoneRange(s.target)}.`
       : pair.mode === 'jump'
-        ? `The far edge was ${3 + ledgeRise(s)} m high.`
+        ? `The far edge was ${meters(3 + ledgeRise(s))} high.`
         : `The goal was ${s.distance} m in ${s.seconds} s.`
   const evidence = `The ${pair.first.short.toLowerCase()} ${report(c, 'first')}. The ${pair.second.short.toLowerCase()} ${report(c, 'second')}. ${goal}`
   const initial =
@@ -184,7 +179,7 @@ export function coachEvidence(c: Comparison) {
     activeSettings: [...activeSliders(id), ...selectors],
     predictionLabels: predictionNames(id),
     units:
-      'Metres, kilograms, seconds, degrees and newtons. Ignore inactive controls. For a sprint or swim distance is along the course, and height is unused.',
+      'Meters, kilograms, seconds, degrees and newtons. Ignore inactive controls. For a sprint or swim distance is along the course, and height is unused.',
     currentTraits: details(c.current),
     previousTraits: c.previous && details(c.previous),
     assumptions: [

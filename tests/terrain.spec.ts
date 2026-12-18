@@ -69,6 +69,7 @@ test('narrow terrain races respect the last run and fit the screen', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message))
   await page.setViewportSize({ width: 360, height: 780 })
   await page.goto('/')
+  await page.locator('#target').fill('4')
   await page.locator('#terrain').selectOption('2')
   await page.getByRole('radio', { name: 'Both animals' }).check()
   await page.locator('#run').click()

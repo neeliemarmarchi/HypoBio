@@ -32,7 +32,7 @@ import {
   challenges,
   challengeIds,
   ageProfiles,
-  sexProfiles,
+  massLabels,
   challengeFacts,
   profile,
   terrainFor,
@@ -55,7 +55,7 @@ import {
   type Slot,
 } from './settings'
 import {
-  nextExperiment,
+  type Comparison,
   outcome,
   relevantFact,
   ruleCoach,
@@ -64,7 +64,10 @@ import {
   formatMass,
   changes,
 } from './evidence'
-import { loadJournal, record, saveJournal } from './progress'
+import { askFirst } from './reflection'
+import { challengeHash, sharedSettings } from './share'
+import { meters, zoneRange, flightReading } from './measurements'
+import { clearGameData, loadJournal, record, recordCheck, saveJournal } from './progress'
 import { openDissection } from './dissection'
 import { openCare } from './care'
 import { mountCompetition } from './competition'
@@ -171,7 +174,7 @@ function profileMarkup(k: Slot) {
  <label>Age<select aria-label="${animal.short} age" id="${k}Age">${Object.entries(ageProfiles)
    .map(([value, a]) => `<option value="${value}">${a.label}</option>`)
    .join('')}</select></label>
- <label>Sex<select aria-label="${animal.short} sex" id="${k}Sex">${Object.entries(sexProfiles)
+ <label>Body mass<select aria-label="${animal.short} body mass" id="${k}Sex">${Object.entries(massLabels(animal))
    .map(([value, label]) => `<option value="${value}">${label}</option>`)
    .join('')}</select></label></div>
  <div class="model-values" id="${k}-values"></div><div class="result" id="${animal.id}-result"></div></article>`
@@ -185,7 +188,7 @@ function renderControls() {
       value = settings[k]
     input.value = String(value)
     const formatted =
-      (k === 'size' || k === 'mass'
+      (k === 'size' || k === 'mass' || k === 'target'
         ? value.toFixed(2)
         : Number.isInteger(value)
           ? value.toFixed(1)
@@ -210,9 +213,11 @@ function renderControls() {
   element<HTMLSelectElement>('terrain').value = String(settings.terrain)
   element('terrain-effect').textContent = terrainFor(settings).effect
   element('question').textContent = questionFor(settings)
+  element('zone').hidden = id !== 'forest'
+  element('zone').textContent = id === 'forest' ? 'Target zone ' + zoneRange(settings.target) : ''
   element('arena').setAttribute(
     'aria-label',
-    element('question').textContent + ' Both animals start on the left.',
+    element('question').textContent + ' Both animals start on the left. ' + element('zone').textContent,
   )
   for (const k of slots) {
     const t = profile(settings, k)
@@ -252,10 +257,23 @@ function paint() {
     forces: forceArrows,
   })
   element('trace-key').hidden = !history
-  element('quick-results').hidden = phase !== 'complete'
+  element('verdict').hidden = phase !== 'complete'
 }
 function refresh() {
   const locked = busy()
+  lab.classList.toggle('has-run', !!current)
+  const step = element<HTMLButtonElement>('raise-target')
+  const standard = { ...initialSettings('forest'), target: 4.25 }
+  const first = settings.challenge === 'forest' && !changes(standard, settings).length
+  const second = settings.challenge === 'forest' && !changes({ ...standard, target: 4.5 }, settings).length
+  const started = current && !changes(standard, current.settings).length
+  const finished = current && previous && !changes(standard, previous.settings).length &&
+    !changes({ ...standard, target: 4.5 }, current.settings).length
+  element('first-flight').hidden = !((first && (!current || started)) || (second && (started || finished)))
+  step.disabled = locked || !first || !started
+  step.textContent = second ? '2. Predict at 4.50 m' : '2. Raise to 4.50 m'
+  element('first-flight').dataset.step = finished && second ? '3' : started ? '2' : '1'
+  element('first-flight').lastElementChild!.textContent = finished && second ? '3. Explain the difference' : '3. Explain'
   element('care-invite').hidden =
     phase !== 'complete' || !current || slots.every((slot) => current!.attempts[slot].reached)
   // Only show feedback for the prediction that belongs to the displayed run.
@@ -310,14 +328,16 @@ function showResults(run: Run) {
     missed.length === 1
       ? 'Check on the ' + pair[missed[0]].short.toLowerCase()
       : 'Check on both animals'
+  const readings = { first: '', second: '' }
   for (const k of slots) {
     const f = run.attempts[k]
     const metric =
       pair.mode === 'flight'
-        ? `${f.height.toFixed(2)} m final height`
+        ? flightReading(f, run.settings.target)
         : pair.mode === 'jump'
-          ? `${f.distance.toFixed(2)} m across · ${Math.max(f.height, 0).toFixed(1)} m high`
+          ? `${f.distance.toFixed(2)} m across · ${meters(Math.max(f.height, 0))} high`
           : `${Math.min(run.settings.distance, f.distance).toFixed(2)} m covered`
+    readings[k] = pair.mode === 'flight' ? metric : `${f.time.toFixed(2)} s · ${metric}`
     element(pair[k].id + '-result').innerHTML =
       `<strong class="${f.reached ? '' : 'miss'}">${outcome(f.reached)}</strong><small>${f.time.toFixed(2)} s · ${metric}</small>`
   }
@@ -325,7 +345,8 @@ function showResults(run: Run) {
   element('quick-results').innerHTML = slots
     .map(
       (k) =>
-        `<div><strong>${pair[k].short}</strong><span class="${o[k].reached ? 'success' : 'failure'}">${outcome(o[k].reached)}</span></div>`,
+        `<div><strong>${pair[k].short}</strong><span class="${o[k].reached ? 'success' : 'failure'}">${o[k].reached ? 'Reached' : 'Missed'}</span>
+         <small>${readings[k]}</small></div>`,
     )
     .join('')
   element('insight').hidden = false
@@ -334,14 +355,9 @@ function showResults(run: Run) {
   const source = element<HTMLAnchorElement>('fact-source')
   source.href = fact.url
   source.textContent = fact.source
-  element('next-test').textContent = 'Try next: ' + nextExperiment(o)
-  element('prediction-feedback').textContent =
-    'Your prediction was “' +
-    names[o.prediction] +
-    '.” ' +
-    (correct
-      ? 'It matched the recorded outcome.'
-      : 'The recorded outcome was “' + names[observed] + '.”')
+  element('prediction-feedback').textContent = correct
+    ? 'Your prediction matched. ' + names[observed] + '.'
+    : 'You predicted “' + names[o.prediction] + '.” Result — ' + names[observed] + '.'
   announce(
     `Run ${run.number}. ${pair.first.short}: ${outcome(o.first.reached)}. ${pair.second.short}: ${outcome(o.second.reached)}. Prediction: ${names[o.prediction]}. Observed: ${names[observed]}.` +
       (correct ? ' Correct prediction!' : '') +
@@ -365,7 +381,8 @@ function play(run: Run, replay = false) {
     }
     let celebrate = false
     if (!replay) {
-      record(journal, run)
+      record(journal, run, previous === null)
+      history.replaceState(null, '', '#' + settings.challenge)
       canSave = saveJournal(journal)
       updateProgress()
       celebrate = showResults(run)
@@ -392,6 +409,7 @@ playButton.addEventListener('click', () => {
   const id = settings.challenge,
     pair = challenges[id]
   const run = simulate(settings, prediction, journal[id].runs + 1)
+  // A shared link starts a separate comparison on this device.
   previous = current
   current = run
   coachRequest++
@@ -456,6 +474,8 @@ element('choices').addEventListener('change', (e) => {
 })
 function editSettings(reset = false) {
   // Keep a fresh prediction if the player chooses it before adjusting a slider.
+  element('share-status').textContent = ''
+  history.replaceState(null, '', '#' + settings.challenge)
   if (reset || (phase === 'complete' && prediction === current?.prediction)) {
     prediction = null
     element('choices').querySelectorAll('input').forEach((r) => (r.checked = false))
@@ -465,6 +485,24 @@ function editSettings(reset = false) {
   renderControls()
   refresh()
 }
+element('raise-target').addEventListener('click', () => {
+  settings.target = 4.5
+  editSettings()
+  element('choices').querySelector('input')!.focus()
+  announce('Target raised to 4.50 meters. Make another prediction.')
+})
+element('copy-challenge').addEventListener('click', async () => {
+  const url = new URL(location.href)
+  url.search = ''
+  url.hash = challengeHash(settings)
+  history.replaceState(null, '', url)
+  try {
+    await navigator.clipboard.writeText(url.href)
+    element('share-status').textContent = 'Settings copied'
+  } catch {
+    element('share-status').textContent = 'Copy the link from the address bar.'
+  }
+})
 element('reset').addEventListener('click', () => {
   settings = initialSettings(settings.challenge)
   editSettings(true)
@@ -482,7 +520,7 @@ element('terrain').addEventListener('change', (e) => {
 element('cards').addEventListener('change', (e) => {
   const input = e.target as HTMLSelectElement
   for (const k of slots) {
-    if (input.id === k + 'Sex') settings[`${k}Sex`] = input.value as keyof typeof sexProfiles
+    if (input.id === k + 'Sex') settings[`${k}Sex`] = input.value as Settings['firstSex']
     if (input.id === k + 'Age') settings[`${k}Age`] = input.value as keyof typeof ageProfiles
   }
   editSettings()
@@ -509,8 +547,11 @@ function progressView() {
   const count = entries.filter((e) => e.runs > 0).length
   const total = entries.reduce((n, e) => n + e.runs, 0),
     correct = entries.reduce((n, e) => n + e.correct, 0)
+  const tried = entries.reduce((n, e) => n + (e.checks?.tried ?? 0), 0)
+  const right = entries.reduce((n, e) => n + (e.checks?.correct ?? 0), 0)
   element('progress-content').innerHTML =
     `<div class="stats"><strong>${count} of 6 challenges</strong><span>${total} runs · ${correct} correct predictions</span></div>
+ <p>Explanation checks · ${right} of ${tried} correct on the first try</p>
  <progress value="${count}" max="6" aria-label="Challenges completed"></progress>
  <p class="save-note">${canSave ? 'Saved in this browser.' : 'Browser storage is unavailable. Progress lasts for this visit.'} A completed run counts even if your prediction was off. Replays don’t count.</p>
  <div class="journal">${challengeIds
@@ -525,7 +566,30 @@ function progressView() {
    })
    .join('')}</div>`
 }
+function confirmClear(open: boolean) {
+  element('confirm-clear').hidden = !open
+  element('clear-data').hidden = open
+  element('erase-status').textContent = ''
+}
+element('clear-data').onclick = () => {
+  confirmClear(true)
+  element('cancel-clear').focus()
+}
+element('cancel-clear').onclick = () => {
+  confirmClear(false)
+  element('clear-data').focus()
+}
+element('erase').onclick = () => {
+  try {
+    clearGameData()
+    history.replaceState(null, '', '#forest')
+    location.reload()
+  } catch {
+    element('erase-status').textContent = 'Storage is blocked. Close this tab and clear site data in the browser.'
+  }
+}
 element('open-progress').addEventListener('click', () => {
+  confirmClear(false)
   progressView()
   progress.showModal()
 })
@@ -541,7 +605,8 @@ element('challenges').addEventListener('click', (e) => {
   if (btn && !busy() && settings.challenge !== btn.dataset.id)
     openChallenge(btn.dataset.id as ChallengeId)
 })
-function openChallenge(id: ChallengeId) {
+function openChallenge(id: ChallengeId, shared: Settings | null = null) {
+  element('share-status').textContent = shared ? 'Shared settings loaded' : ''
   if (!competitionPage.hidden) returnToLab()
   showLab()
   const pair = challenges[id],
@@ -552,16 +617,17 @@ function openChallenge(id: ChallengeId) {
       ? simulate(saved.settings, saved.prediction, entry.runs - index)
       : null
   }
-  current = restore(0)
-  previous = restore(1)
-  settings = { ...(current?.settings ?? initialSettings(id)) }
+  current = shared ? null : restore(0)
+  previous = shared || entry.recent[0]?.fresh ? null : restore(1)
+  settings = { ...(shared ?? current?.settings ?? initialSettings(id)) }
+  if (id === 'forest' && !shared && !current) settings.target = 4.25
   prediction = null
   coachRequest++
   time = current?.duration ?? 0
   phase = current ? 'complete' : 'ready'
   const names = predictionNames(id)
-  history.replaceState(null, '', '#' + id)
-  element('title').textContent = id === 'forest' ? 'Animal Hypotheticals' : pair.title
+  history.replaceState(null, '', shared ? challengeHash(shared) : '#' + id)
+  element('title').textContent = pair.title
   element('place').textContent = pair.place.toUpperCase()
   element('challenge-label').textContent =
     'CHALLENGE ' + String(challengeIds.indexOf(id) + 1).padStart(2, '0')
@@ -610,7 +676,7 @@ function openChallenge(id: ChallengeId) {
 const sourceLink = (s: { title: string; url: string }) =>
   `<a href="${s.url}" target="_blank" rel="noreferrer">${s.title}</a>`
 const formattedMeasurements = [
-  ['Field glide ratio', '1.98 m forward per metre down', measurements.glideRatio],
+  ['Field glide ratio', '1.98 m forward per meter down', measurements.glideRatio],
   ['Mean launch height', '9.8 m', measurements.launchHeight],
   ['Observed horizontal distances', '3.2–45 m', measurements.gapRange],
   ['Launch speed', '5.4 m/s mean, 3.3–8.4 m/s observed', measurements.launchSpeed],
@@ -622,11 +688,11 @@ function openGuide(traitsOnly = false) {
   const id = settings.challenge,
     pair = challenges[id]
   const biology = challengeFacts(id)
-  const traitSection = `<h3>Age and sex</h3>${profileAssumptions.map((t) => `<p>${t}</p>`).join('')}
+  const traitSection = `<h3>Age and body mass</h3>${profileAssumptions.map((t) => `<p>${t}</p>`).join('')}
  <dl>${slots
    .map((k) => {
      const a = pair[k]
-     return `<dt>${a.name} · adult examples</dt><dd>Reference ${formatMass(a.referenceKg)} · Female ${formatMass(a.femaleKg)} · Male ${formatMass(a.maleKg)}</dd>`
+     return `<dt>${a.name} · adult examples</dt><dd>Reference ${formatMass(a.referenceKg)} · ${massLabels(a).female} ${formatMass(a.femaleKg)} · ${massLabels(a).male} ${formatMass(a.maleKg)}</dd>`
    })
    .join(
      '',
@@ -635,16 +701,17 @@ function openGuide(traitsOnly = false) {
     ? traitSection
     : `
  <h3>${pair.title}</h3><p>${questionFor(settings)}</p>
- <ol><li>Pick a terrain and an age and sex for each animal. Predict which animals will reach the goal.</li>
+ <ol><li>Pick a terrain, age and body mass. Predict which animals will reach the goal.</li>
  <li>Run the experiment. Change one condition and make a new prediction.</li>
  <li>Compare the faint traces with the new paths. Slow replay uses the recorded positions at quarter speed.</li>
+ <li>Choose “Why did this happen?” Pick the measurement that supports your explanation. The science coach checks your answer with rules for the recorded runs.</li>
  <li>Open Animal anatomy. Select a layer and tap a number to learn how a body part helps movement. After a run, choose Compare terrains under either animal. Move the slider, then select Watch race to see how the same change works in each environment. These tests leave your record unchanged.</li>
  <li>After a miss, choose Animal Care below the arena. Inspect the three fictional signs, choose the best explanation and watch how the animal is cared for. A missed goal alone cannot establish an injury.</li></ol>
  <h3>How the simulation works</h3><p>${modelNotes(id)}</p>
  <p>Pictures are enlarged for visibility. Equal paths can overlap. ${pair.mode === 'sprint' || pair.mode === 'swim' ? 'The two lanes show the same course. Dots mark half-second intervals.' : 'Arrows show forces acting on each body.'}</p>
  ${
    id === 'forest'
-     ? `<p>Target height is the center of a 1.1 m tall landing zone. Both animals start at the same horizontal speed. Ground contact or hitting another part of the tree ends the attempt.</p>
+     ? `<p>Target height is the center of a 1.1 m tall landing zone. The animal scores when its small contact circle touches the band. The displayed height marks the center of that circle. Both animals start at the same horizontal speed. Ground contact or hitting another part of the tree ends the attempt.</p>
  <h3>Field measurements</h3><dl>${formattedMeasurements.map(([title, value, m]) => `<dt>${title} · ${value}</dt><dd>${m.note} ${sourceLink(m.source)}</dd>`).join('')}</dl>
  <ul>${assumptions.map((a) => '<li>' + a + '</li>').join('')}</ul>`
      : '<p>Individual masses, speeds, age and terrain effects are hypothetical. Try changing one variable to test its effect on the model.</p>'
@@ -662,6 +729,7 @@ function coachView(
   explanation: string,
   next?: string,
   source?: ReturnType<typeof relevantFact>,
+  feedback?: string,
 ) {
   const content = element('coach-content')
   content.replaceChildren()
@@ -672,7 +740,9 @@ function coachView(
     content.append(el)
   }
   add('span', label, 'mode-label')
+  if (feedback) add('p', feedback, 'reflection-feedback')
   add('p', explanation)
+  coach.scrollTop = 0
   if (next) {
     add('h3', 'Test next')
     add('p', next)
@@ -688,24 +758,27 @@ function coachView(
     content.append(link)
   }
 }
-element('coach').addEventListener('click', async () => {
-  coach.showModal()
-  if (!current) {
-    coachView(
-      'SCIENCE COACH',
-      'Choose a prediction and run the experiment first. The coach uses your recorded distances, times and settings to explain the result.',
-    )
-    return
-  }
+element('coach').addEventListener('click', () => {
+  if (!current || phase !== 'complete') return
+  const comparison = { current: summarize(current), previous: previous ? summarize(previous) : null }
+  const entry = journal[current.settings.challenge]
   const requestId = ++coachRequest
-  const comparison = {
-    current: summarize(current),
-    previous: previous ? summarize(previous) : null,
-  }
+  coach.showModal()
+  coach.scrollTop = 0
+  askFirst(element('coach-content'), comparison, (correct, feedback) => {
+    if (requestId !== coachRequest) return
+    recordCheck(entry, correct)
+    canSave = saveJournal(journal)
+    void explain(comparison, feedback, requestId)
+  })
+})
+
+async function explain(comparison: Comparison, feedback: string, requestId: number) {
+  const current = comparison.current
   coachView('RUN ' + current.number, 'Comparing the recorded attempts…')
   let answer
   try {
-    if (import.meta.env.VITE_COACH_MODE === 'rule') {
+    if (import.meta.env.VITE_COACH_MODE !== 'model') {
       answer = { ...ruleCoach(comparison), mode: 'rule' }
     } else {
       const response = await fetch(assetUrl('api/coach'), {
@@ -728,20 +801,28 @@ element('coach').addEventListener('click', async () => {
   }
   if (requestId !== coachRequest) return
   coachView(
-    (answer.mode === 'ai' ? 'AI SCIENCE COACH' : 'RULE-BASED EXPLANATION') +
+    (answer.mode === 'ai' ? 'AI SCIENCE COACH' : 'RULE-BASED EXPLANATION · EXPERT SYSTEM') +
       ' · RUN ' +
       current.number,
     answer.explanation,
     answer.next,
     relevantFact(comparison.current),
+    feedback,
   )
+  if (coach.open) coach.querySelector<HTMLButtonElement>('.close')!.focus({ preventScroll: true })
+}
+window.addEventListener('hashchange', () => {
+  const shared = sharedSettings(location.hash)
+  if (!shared) return
+  if (busy()) location.reload()
+  else openChallenge(shared.challenge, shared)
 })
-const requested = location.hash.slice(1).split('/')[0] as ChallengeId
+const requested = location.hash.slice(1).split(/[/?]/)[0] as ChallengeId
 const restoreCare = location.hash === '#' + requested + '/care'
 initializePhysics()
   .then(() => {
     document.documentElement.removeAttribute('data-starting')
-    openChallenge(challengeIds.includes(requested) ? requested : 'forest')
+    openChallenge(challengeIds.includes(requested) ? requested : 'forest', sharedSettings(location.hash))
     if (restoreCare && !element('care-invite').hidden) {
       history.replaceState(null, '', '#' + settings.challenge + '/care')
       showCare(false)

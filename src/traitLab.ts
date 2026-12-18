@@ -3,8 +3,8 @@ import { observedWinner, summarize } from './evidence'
 import type { Attempt, Run } from './model'
 import { model } from './science'
 import type { Settings, Slot } from './settings'
+import { meters, zoneRange } from './measurements'
 
-const meters = (value: number) => value.toFixed(2) + ' m'
 const launchSpeed = (a: Attempt) => Math.hypot(a.frames[0].vx, a.frames[0].vy)
 
 // Describe the actual contact. A squirrel can miss above a low target, too.
@@ -57,8 +57,8 @@ export function resultSummary(run: Run) {
       title,
       text:
         'The target was centered at ' +
-        s.target +
-        ' m. The squirrel’s membrane gives it lift, but it glides without flapping. ' +
+        meters(s.target) + '. Target zone ' + zoneRange(s.target) +
+        '. The squirrel’s membrane gives it lift, but it glides without flapping. ' +
         where +
         ' The bat can use powered wingbeats to steer toward the zone.',
     }

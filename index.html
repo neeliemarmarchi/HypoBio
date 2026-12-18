@@ -17,7 +17,7 @@
       name="description"
       content="Run six animal experiments or race with 18 animals and unlock five more. Change terrain, age and physical traits, then compare the results."
     />
-    <title>HypoBio · Animal Hypotheticals</title>
+    <title>HypoBio · Forest flight</title>
     <link rel="icon" href="/jaguar-run.svg" sizes="any" type="image/svg+xml" />
     <style>
       html[data-starting] { background: #151e19; color: #f1f7ed }
@@ -97,6 +97,8 @@
     </header>
     <main class="wrap" id="lab">
       <div class="race-entry">
+        <span id="share-status" role="status"></span>
+        <button class="quiet-button" id="copy-challenge">Copy challenge link</button>
         <button type="button" class="quiet-button" id="open-competition">Two-player race</button>
       </div>
       <nav aria-label="Animal challenges" class="challenge-strip" id="challenges"></nav>
@@ -105,8 +107,14 @@
           <span></span><span id="challenge-label">CHALLENGE 01</span><b>/</b
           ><span id="place">Boreal forest</span>
         </div>
-        <h1 id="title">Animal Hypotheticals</h1>
+        <h1 id="title">Forest flight</h1>
         <p id="question"></p>
+      </div>
+      <div id="first-flight" hidden>
+        <strong>25 cm challenge</strong>
+        <span>1. Predict at 4.25 m</span>
+        <button id="raise-target" type="button" disabled>2. Raise to 4.50 m</button>
+        <span>3. Explain the difference</span>
       </div>
       <div class="lab-grid">
         <div class="lab-left">
@@ -124,6 +132,15 @@
                 role="img"
                 aria-label="Side view of the forest. Both animals start on the left. The target zone is on the next tree."
               ></canvas>
+            </div>
+            <div id="verdict" hidden>
+              <div id="quick-results"></div>
+              <div class="answer-row">
+                <p id="prediction-feedback"></p>
+                <button id="coach" class="primary" aria-haspopup="dialog">
+                  <i data-lucide="sparkles"></i>Why did this happen?
+                </button>
+              </div>
             </div>
             <div class="arena-footer">
               <div class="legends">
@@ -143,7 +160,6 @@
                 </button>
               </div>
             </div>
-            <div id="quick-results" hidden></div>
             <div id="care-invite" hidden>
               <i data-lucide="heart-pulse"></i>
               <div>
@@ -169,7 +185,7 @@
             <div id="cards" class="cards"></div>
             <div id="solo-career"></div>
             <p class="profile-note">
-              Age and sex choose hypothetical individuals. Reference uses the starting mass for each
+              Age and body mass choose hypothetical individuals. Reference uses the starting mass for each
               species. <button id="why-profiles" class="coach-link">How traits work</button>
             </p>
           </section>
@@ -180,8 +196,6 @@
             </div>
             <p id="fact"></p>
             <a id="fact-source" target="_blank" rel="noreferrer">Field source</a>
-            <p id="next-test"></p>
-            <p id="prediction-feedback"></p>
           </section>
         </div>
         <aside class="lab-right">
@@ -199,6 +213,13 @@
               </fieldset>
               <div class="divider"></div>
               <div id="target-control"></div>
+              <p id="zone" class="field-hint"></p>
+              <div class="launch">
+              <button id="run" class="primary" aria-describedby="run-help" disabled>
+                <i data-lucide="play" class="play"></i><span>Run experiment</span>
+              </button>
+              <p class="run-hint" id="run-help">Choose a prediction to launch.</p>
+              </div>
               <div class="terrain-block">
                 <label class="range-label" for="terrain">Terrain</label>
                 <select id="terrain" aria-describedby="terrain-effect"></select>
@@ -225,19 +246,9 @@
                 ><span><i data-lucide="move-up-right"></i>Force arrows</span
                 ><input type="checkbox" id="forces" /><span class="switch" aria-hidden="true"></span
               ></label>
-              <button id="run" class="primary" aria-describedby="run-help" disabled>
-                <i data-lucide="play" class="play"></i><span>Run experiment</span>
-              </button>
-              <p class="run-hint" id="run-help">Choose a prediction to launch.</p>
             </div>
           </section>
-          <section class="panel coach-card">
-            <div class="coach-icon"><i data-lucide="sparkles"></i></div>
-            <div>
-              <h2>Science coach</h2>
-              <button id="coach" class="coach-link">Why did this happen?</button>
-            </div>
-          </section>
+
         </aside>
       </div>
     </main>
@@ -296,6 +307,13 @@
           <button class="close" aria-label="Close progress"><i data-lucide="x"></i></button>
         </div>
         <div id="progress-content"></div>
+        <button class="quiet-button" id="clear-data">Clear my data</button>
+        <div id="confirm-clear" hidden>
+          <p>Erase saved runs, answers, scores, unlocked animals, sound and color preferences from this browser? This cannot be undone.</p>
+          <button class="quiet-button" id="cancel-clear">Cancel</button>
+          <button class="quiet-button" id="erase">Erase and restart</button>
+          <p id="erase-status" role="status"></p>
+        </div>
       </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

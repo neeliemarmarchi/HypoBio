@@ -1,4 +1,4 @@
-import { ageProfiles, sexProfiles } from './challenges'
+import { ageProfiles, massLabels } from './challenges'
 import { techniqueFor, type EventKind } from './competitionRules'
 import type { RaceEntry } from './model'
 import type { Settings, Slot } from './settings'
@@ -18,14 +18,14 @@ export function setupComeback(
   const ageKey = `${player}Age` as const
   const sexKey = `${player}Sex` as const
   const ages = Object.entries(ageProfiles).map(([id, profile]) => [id, profile.label])
-  const profiles = Object.entries(sexProfiles)
+  const profiles = Object.entries(massLabels(entry.animal))
   const unit = technique.unit === 'm/s' ? ' m/s' : technique.unit
   root.innerHTML = `
     <label>Change one setting
       <select id="come-trait">
         <option value="technique">${technique.label}</option>
         <option value="age">Age</option>
-        <option value="sex">Body profile</option>
+        <option value="sex">Body mass</option>
       </select>
     </label>
     <div id="come-value"></div>
