@@ -4,7 +4,7 @@
 
 At 4.25 m, both animals reach the target in the simulation. Move only the target up by 25 cm and predict again.
 
-![Prediction choices and a target height slider at 4.50 meters. Bat only is selected.](01-choose-a-prediction.png)
+[<img src="01-choose-a-prediction.png" alt="Prediction choices and a target height slider at 4.50 meters. Bat only is selected." width="350">](01-choose-a-prediction.png)
 
 The previous paths stay visible in slow replay. The bat steers higher. The squirrel follows the same glide and finishes below the raised target zone.
 

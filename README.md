@@ -6,9 +6,13 @@
 
 Predict how animals will move across six landscapes. Race with 18 animals and unlock five more in two-player championships. Change one condition, run the experiment, and use the results to explain what happened.
 
-[<img src="screenshots/00-ravine-leap-settings.png" alt="Ravine leap showing the snow leopard and bharal jump paths beside the controls. The ravine is 8.5 m wide, Higher ledge is selected, and the takeoff angle is 38 degrees." width="820">](screenshots/00-ravine-leap-settings.png)
+[<img src="screenshots/00-ravine-leap-settings.png" alt="The snow leopard and bharal both jump more than 8.5 m but miss the higher ledge. The results panel shows each animal’s distance and height." width="820">](screenshots/00-ravine-leap-settings.png)
 
 *Ravine leap with an 8.5 m gap, the Higher ledge terrain, and a 38° takeoff angle. Both animals miss in this simulation.*
+
+## What players learn
+
+[<img src="screenshots/fun-and-learning.png" alt="Race a friend to test a prediction. Look inside a bat’s wing to explore anatomy. Replay a leap in slow motion to compare heights. Make a squirrel heavier and ask the science coach how its glide changed. Try one of ten professions, such as an urban ecologist tracking foxes in parks." width="820">](screenshots/fun-and-learning.png)
 
 ## Try the 25 cm challenge
 
@@ -34,7 +38,7 @@ A separate rule picks a next test. A squirrel that reached the zone can try the 
 
 | Predict and test | Connect anatomy to performance |
 | --- | --- |
-| <img src="screenshots/01-choose-a-prediction.png" alt="The player predicts Bat only and sets the target height to 4.50 meters." width="230"> | <img src="screenshots/04-inspect-anatomy.png" alt="The Bones view labels the squirrel's gliding membrane and the bat's wing fingers." width="420"> |
+| [<img src="screenshots/01-choose-a-prediction.png" alt="The player predicts Bat only and sets the target height to 4.50 meters." width="200">](screenshots/01-choose-a-prediction.png) | [<img src="screenshots/04-inspect-anatomy.png" alt="The Bones view reveals the skeleton beneath each animal’s skin and labels the squirrel’s gliding membrane and the bat’s wing fingers." width="518">](screenshots/04-inspect-anatomy.png) |
 | Pick an outcome and change one setting. | Explore how body structures help animals glide or fly. |
 
 [See all six forest experiment screenshots](screenshots/README.md) · [Get the running jaguar icon](public/jaguar-run.svg) · [Get the HypoBio logo](branding/hypobio-logo.png)
