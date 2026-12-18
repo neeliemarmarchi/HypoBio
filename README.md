@@ -12,7 +12,7 @@ Predict how animals will move across six landscapes. Race with 18 animals and un
 
 ## What players learn
 
-[<img src="screenshots/fun-and-learning.png" alt="Race a friend to test a prediction. Look inside a bat’s wing to explore anatomy. Replay a leap in slow motion to compare heights. Make a squirrel heavier and ask the science coach how its glide changed. Try one of ten professions, such as an urban ecologist tracking foxes in parks." width="820">](screenshots/fun-and-learning.png)
+[<img src="screenshots/fun-and-learning.png" alt="Race a friend to test a prediction. Explore a bat’s wing bones. Compare jump heights in slow motion. Ask the science coach how extra weight changes a squirrel’s glide. Open Diet and traits to compare what jaguars and capybaras eat. Try one of ten wildlife professions." width="820">](screenshots/fun-and-learning.png)
 
 ## Try the 25 cm challenge
 
@@ -115,7 +115,7 @@ Choose a landscape at the top of the page. The game uses five regions, with the 
 | Oceania | Outback bound | Red kangaroo and emu | Change hard earth to sand or a slope. |
 | Americas · South | River crossing | Jaguar and capybara | Swim in still water, upstream or downstream. |
 
-Under **Animal profiles**, choose **Diet and traits** to compare what both animals eat in the wild. These [diet facts](src/fieldFacts.ts) don’t affect the simulation.
+In any solo challenge, choose **Diet and traits** under **Animal profiles** to compare what the two animals eat in the wild. Try [River crossing](https://neeliemarmarchi.github.io/HypoBio/#river) for the jaguar and capybara. The [diet facts](src/fieldFacts.ts) don’t affect the simulation.
 
 You can select age and body mass independently for each animal. Reference selects its starting mass. Other presets are labeled relative to that value. Both alternate squirrels are heavier. Preset mass changes body size as well. For a test with the same membrane area, use the advanced squirrel mass multiplier. Juveniles use 85% of adult length and 72% effort. Older adults use 84% effort. These are hypothetical examples.
 
